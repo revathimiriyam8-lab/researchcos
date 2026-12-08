@@ -94,3 +94,100 @@ function computeDatasetStatistics(columns: string[], rows: DatasetRecord[]): Col
       const max = sorted[count - 1];
       const binCount = Math.min(8, Math.max(4, Math.ceil(Math.sqrt(count))));
       const span = max - min || 1;
+      const step = span / binCount;
+      const histogram = Array.from({ length: binCount }, (_, idx) => {
+        const start = min + idx * step;
+        const end = idx === binCount - 1 ? max : min + (idx + 1) * step;
+        const binItems = sorted.filter((v) =>
+          idx === binCount - 1 ? v >= start && v <= end : v >= start && v < end
+        );
+        return {
+          label: `${start.toFixed(1)}–${end.toFixed(1)}`,
+          count: binItems.length,
+        };
+      });
+
+      return {
+        column: col,
+        type: 'numeric',
+        count,
+        missing,
+        unique: uniqueSet.size,
+        mean: Number(mean.toFixed(4)),
+        median: Number(percentile(0.5).toFixed(4)),
+        stdDev: Number(stdDev.toFixed(4)),
+        variance: Number(variance.toFixed(4)),
+        min: Number(min.toFixed(4)),
+        q1: Number(percentile(0.25).toFixed(4)),
+        q3: Number(percentile(0.75).toFixed(4)),
+        max: Number(max.toFixed(4)),
+        histogram,
+      };
+    }
+
+    const freqMap = new Map<string, number>();
+    for (const v of nonEmpty) {
+      const key = String(v);
+      freqMap.set(key, (freqMap.get(key) ?? 0) + 1);
+    }
+    const topValues = Array.from(freqMap.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([value, count]) => ({ value, count }));
+
+    return {
+      column: col,
+      type: 'categorical',
+      count: nonEmpty.length,
+      missing,
+      unique: uniqueSet.size,
+      topValues,
+    };
+  });
+}
+
+async function startServer(): Promise<void> {
+  const app = express();
+  app.use(express.json({ limit: '25mb' }));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true, storage: 'local-json' });
+  });
+
+  app.get('/api/workspace', (_req, res) => {
+    try {
+      const data = readWorkspace();
+      res.json(data);
+    } catch {
+      res.status(500).json({ error: 'Failed to read local JSON workspace store.' });
+    }
+  });
+
+  app.put('/api/workspace', (req, res) => {
+    if (!isValidWorkspacePayload(req.body)) {
+      res.status(400).json({ error: 'Invalid workspace payload structure.' });
+      return;
+    }
+    try {
+      const next: WorkspaceData = {
+        ...req.body,
+        version: typeof req.body.version === 'number' ? req.body.version : 1,
+        updatedAt: new Date().toISOString(),
+      };
+      writeWorkspaceAtomic(next);
+      res.json({ ok: true, updatedAt: next.updatedAt });
+    } catch {
+      res.status(500).json({ error: 'Failed to write local JSON workspace store.' });
+    }
+  });
+
+  app.post('/api/workspace/reset', (req, res) => {
+    const mode = req.body && typeof req.body === 'object' && req.body.mode === 'empty' ? 'empty' : 'seed';
+    try {
+      const next = mode === 'empty' ? createEmptyWorkspace() : createSeedWorkspace();
+      writeWorkspaceAtomic(next);
+      res.json(next);
+    } catch {
+      res.status(500).json({ error: 'Failed to reset local workspace.' });
+    }
+  });
