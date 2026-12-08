@@ -1,0 +1,6 @@
+{
+  "name": "ColorGrade",
+  "description": "Professional video color correction and grading studio with WebGL real-time preview, live scopes, 3D LUTs, multi-clip timeline, and FFmpeg rendering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

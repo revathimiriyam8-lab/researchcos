@@ -1,0 +1,14 @@
+{
+  "id": "proj_default",
+  "name": "Cinema Grading Reel",
+  "updatedAt": "2026-12-08T07:33:07.673Z",
+  "fps": 24,
+  "resolution": {
+    "width": 1280,
+    "height": 720
+  },
+  "clips": [],
+  "customPresets": [],
+  "selectedClipId": null,
+  "mediaBins": {}
+}
