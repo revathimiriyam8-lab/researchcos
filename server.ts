@@ -191,3 +191,100 @@ async function startServer(): Promise<void> {
       res.status(500).json({ error: 'Failed to reset local workspace.' });
     }
   });
+
+  app.post('/api/uploads/pdf', (req, res) => {
+    const body = req.body as { fileName?: unknown; base64Data?: unknown } | null;
+    if (!body || typeof body.fileName !== 'string' || typeof body.base64Data !== 'string') {
+      res.status(400).json({ error: 'fileName and base64Data strings are required.' });
+      return;
+    }
+
+    const stripped = body.base64Data.replace(/^data:application\/pdf;base64,/, '').trim();
+    const buffer = Buffer.from(stripped, 'base64');
+
+    if (buffer.length === 0 || buffer.length > 15 * 1024 * 1024) {
+      res.status(400).json({ error: 'PDF file must be non-empty and under 15 MB.' });
+      return;
+    }
+
+    // Validate PDF magic header (%PDF-)
+    if (buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+      res.status(400).json({ error: 'Uploaded file does not appear to be a valid PDF document.' });
+      return;
+    }
+
+    try {
+      ensureStorageDirs();
+      const fileId = `pdf_${Date.now()}_${crypto.randomBytes(5).toString('hex')}`;
+      const safeOriginal = path.basename(body.fileName).replace(/[^a-zA-Z0-9._ -]/g, '_').slice(0, 120) || 'document.pdf';
+      const targetPath = path.resolve(UPLOADS_DIR, `${fileId}.pdf`);
+      if (!targetPath.startsWith(UPLOADS_DIR + path.sep)) {
+        res.status(400).json({ error: 'Invalid upload path.' });
+        return;
+      }
+      fs.writeFileSync(targetPath, buffer);
+      res.json({
+        pdfFileId: fileId,
+        pdfFileName: safeOriginal,
+        pdfSizeBytes: buffer.length,
+        url: `/api/uploads/${fileId}`,
+      });
+    } catch {
+      res.status(500).json({ error: 'Failed to store PDF document.' });
+    }
+  });
+
+  app.get('/api/uploads/:fileId', (req, res) => {
+    const { fileId } = req.params;
+    if (!/^[a-zA-Z0-9_-]{4,64}$/.test(fileId)) {
+      res.status(400).json({ error: 'Invalid file identifier.' });
+      return;
+    }
+    const targetPath = path.resolve(UPLOADS_DIR, `${fileId}.pdf`);
+    if (!targetPath.startsWith(UPLOADS_DIR + path.sep) || !fs.existsSync(targetPath)) {
+      res.status(404).json({ error: 'PDF document not found.' });
+      return;
+    }
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="${fileId}.pdf"`);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    fs.createReadStream(targetPath).pipe(res);
+  });
+
+  app.post('/api/datasets/stats', (req, res) => {
+    const body = req.body as { columns?: unknown; rows?: unknown } | null;
+    if (!body || !Array.isArray(body.columns) || !Array.isArray(body.rows)) {
+      res.status(400).json({ error: 'columns and rows arrays are required.' });
+      return;
+    }
+    const safeColumns = body.columns.filter((c): c is string => typeof c === 'string').slice(0, 100);
+    const safeRows = body.rows
+      .filter((r): r is DatasetRecord => Boolean(r) && typeof r === 'object' && !Array.isArray(r))
+      .slice(0, 50000);
+    const stats = computeDatasetStatistics(safeColumns, safeRows);
+    res.json({ stats });
+  });
+
+  if (process.env.NODE_ENV !== 'production') {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(ROOT_DIR, 'dist');
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.resolve(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`ResearchOS server listening on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start ResearchOS server:', err);
+  process.exit(1);
+});
