@@ -1,96 +1,84 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #FAF9F7;
+  --color-surface: #FFFFFF;
+  --color-lavender-50: #F5F2FA;
+  --color-lavender-100: #ECE6F6;
+  --color-lavender-200: #DED5EE;
+  --color-plum-600: #5E4B8B;
+  --color-plum-700: #4A3973;
+  --color-plum-800: #382A58;
+  --color-ink: #2D2A32;
+  --color-ink-muted: #625C6C;
+  --color-ink-subtle: #8C8596;
+  --color-hairline: #E6E1EE;
 }
 
 @layer base {
-  html,
-  body,
-  #root {
+  html, body, #root {
     width: 100%;
-    min-height: 100%;
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
-    background-color: #111113;
-    color: #ededea;
+  }
+
+  html {
     font-family: var(--font-sans);
-    letter-spacing: 0.008em;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
   }
 
-  ::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
+  h1, .font-editorial {
+    font-family: var(--font-display);
   }
-  ::-webkit-scrollbar-track {
-    background: #141417;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #2f2f35;
-    border-radius: 4px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #44444d;
+
+  code, pre, .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-input[type="range"].studio-slider {
-  -webkit-appearance: none;
-  appearance: none;
+/* Custom thin scrollbar for dense academic panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
   background: transparent;
-  cursor: pointer;
+}
+::-webkit-scrollbar-thumb {
+  background: #D8D1E4;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B8ACC9;
 }
 
-input[type="range"].studio-slider::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 2px;
-  background: #2c2c32;
-}
-
-input[type="range"].studio-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 9999px;
-  background: #ededea;
-  border: 2px solid #18181b;
-  margin-top: -4px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 120ms ease;
-}
-
-input[type="range"].studio-slider:hover::-webkit-slider-thumb,
-input[type="range"].studio-slider:focus-visible::-webkit-slider-thumb {
-  background: #d98a2b;
-  transform: scale(1.15);
-}
-
-input[type="range"].studio-slider::-moz-range-track {
-  height: 4px;
-  border-radius: 2px;
-  background: #2c2c32;
-}
-
-input[type="range"].studio-slider::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border-radius: 9999px;
-  background: #ededea;
-  border: 2px solid #18181b;
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+/* Printable PDF Report Mode */
+@media print {
+  @page {
+    margin: 18mm;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #1F1D24 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-break-avoid {
+    break-inside: avoid;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
