@@ -188,3 +188,194 @@
           "id": "tsk-u1",
           "title": "Respond to Reviewer #2 regarding nocturnal urban heat island lag",
           "assignee": "Dr. Amara Osei",
+          "priority": "High",
+          "dueDate": "2026-12-14",
+          "completed": false
+        },
+        {
+          "id": "tsk-u2",
+          "title": "Package BibTeX bibliography for final camera-ready proof",
+          "assignee": "Dr. Amara Osei",
+          "priority": "Low",
+          "dueDate": "2026-12-20",
+          "completed": true
+        }
+      ],
+      "createdAt": "2025-09-15T10:00:00.000Z",
+      "updatedAt": "2026-12-05T14:40:00.000Z"
+    },
+    {
+      "id": "proj-biomarker",
+      "code": "BM-2025-12",
+      "title": "Longitudinal Proteomic Markers in Early Remission",
+      "discipline": "Translational Proteomics",
+      "lead": "Dr. Hannah Weiss",
+      "institution": "Molecular Diagnostics Unit",
+      "description": "Retrospective mass-spectrometry validation of a 14-protein plasma panel tracking inflammatory remission trajectories over 24 weeks.",
+      "objectives": [
+        "Verify assay coefficient of variation <6% across three independent LC-MS/MS batches.",
+        "Archive final ROC curves and open reference bibliography."
+      ],
+      "stage": "Manuscript",
+      "status": "Completed",
+      "startDate": "2025-04-01",
+      "targetDate": "2026-09-30",
+      "milestones": [
+        {
+          "id": "ms-b1",
+          "title": "Multi-Batch LC-MS/MS Normalization",
+          "stage": "Analysis",
+          "dueDate": "2026-04-15",
+          "completed": true,
+          "completedAt": "2026-04-12"
+        },
+        {
+          "id": "ms-b2",
+          "title": "Accepted Publication & Open Dataset Deposit",
+          "stage": "Manuscript",
+          "dueDate": "2026-09-20",
+          "completed": true,
+          "completedAt": "2026-09-18"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "tsk-b1",
+          "title": "Archive supplementary CSV matrices and final BibTeX bundle",
+          "assignee": "Dr. Hannah Weiss",
+          "priority": "Low",
+          "dueDate": "2026-09-25",
+          "completed": true
+        }
+      ],
+      "createdAt": "2025-04-01T08:00:00.000Z",
+      "updatedAt": "2026-09-26T17:00:00.000Z"
+    }
+  ],
+  "collections": [
+    {
+      "id": "col-neuro",
+      "name": "Sleep Oscillations & Memory",
+      "description": "Foundational papers on slow-wave coupling, spindle physiology, and closed-loop stimulation.",
+      "createdAt": "2026-03-12T10:00:00.000Z"
+    },
+    {
+      "id": "col-catalysis",
+      "name": "CO₂ Electroreduction Catalysis",
+      "description": "Copper-alloy electrocatalysts, gas-diffusion electrodes, and operando spectroscopy.",
+      "createdAt": "2026-05-04T11:30:00.000Z"
+    },
+    {
+      "id": "col-climate",
+      "name": "Urban Microclimate & Canopy",
+      "description": "Empirical radiation budgets, street-canyon thermal comfort, and evapotranspiration.",
+      "createdAt": "2025-09-20T09:15:00.000Z"
+    }
+  ],
+  "papers": [
+    {
+      "id": "pap-1",
+      "title": "Precision Phase-Locking of Fast Sleep Spindles to Slow-Oscillation Up-States Drives Hippocampal-Neocortical Transfer",
+      "authors": [
+        "Ngo, H.-V. V.",
+        "Born, J.",
+        "Martinetz, T."
+      ],
+      "year": 2024,
+      "venue": "Nature Neuroscience",
+      "doi": "10.1038/s41593-024-01621-9",
+      "url": "https://doi.org/10.1038/s41593-024-01621-9",
+      "abstract": "Targeted auditory phase-locked pulses delivered strictly within 40 ms of the slow-oscillation positive peak amplify spindle density and selectively strengthen paired-associate retention without altering total NREM sleep architecture.",
+      "keywords": [
+        "sleep spindles",
+        "slow oscillations",
+        "closed-loop EEG",
+        "memory consolidation"
+      ],
+      "tags": [
+        "Core Citation",
+        "Methodology"
+      ],
+      "collectionId": "col-neuro",
+      "projectId": "proj-spindle",
+      "readingStatus": "Cited",
+      "notes": "Key benchmark for acoustic pulse latency window (35–45 ms). Adopt their sham trigger permutation check.",
+      "annotations": [
+        {
+          "id": "ann-1",
+          "page": "p. 412",
+          "quote": "Spindle amplitude modulation peaked when auditory bursts arrived between -15° and +25° of the slow-wave trough-to-peak transition.",
+          "comment": "Matches our Experiment EXP-01 phase window calibration almost identically.",
+          "kind": "Finding",
+          "createdAt": "2026-10-22T14:15:00.000Z"
+        },
+        {
+          "id": "ann-2",
+          "page": "p. 416",
+          "quote": "Epochs exceeding 75 µV residual ocular deflection were excluded prior to Hilbert phase extraction.",
+          "comment": "Check whether our 65 µV ICA threshold over-rejects frontal channels.",
+          "kind": "Method",
+          "createdAt": "2026-11-04T09:40:00.000Z"
+        }
+      ],
+      "addedAt": "2026-03-14T11:20:00.000Z",
+      "updatedAt": "2026-11-04T09:40:00.000Z"
+    },
+    {
+      "id": "pap-2",
+      "title": "Bimetallic Copper-Bismuth Interfaces Stabilize *CO Dimers Under High-Current Neutral-pH Electroreduction",
+      "authors": [
+        "Varela, A. S.",
+        "Ju, W.",
+        "Strasser, P."
+      ],
+      "year": 2025,
+      "venue": "Nature Catalysis",
+      "doi": "10.1038/s41929-025-01184-2",
+      "url": "https://doi.org/10.1038/s41929-025-01184-2",
+      "abstract": "Trace bismuth islands on stepped Cu(100) facets lower the C–C coupling barrier by 0.14 eV while sterically suppressing water dissociation, enabling sustained ethylene generation in bicarbonate electrolytes.",
+      "keywords": [
+        "CO2 electroreduction",
+        "copper-bismuth",
+        "Faradaic efficiency",
+        "operando Raman"
+      ],
+      "tags": [
+        "Catalyst Design",
+        "High Impact"
+      ],
+      "collectionId": "col-catalysis",
+      "projectId": "proj-catalyst",
+      "readingStatus": "Annotated",
+      "notes": "Compare Raman band at 2055 cm⁻¹ (*CO atop) against our 8% Bi electrodeposition runs.",
+      "annotations": [
+        {
+          "id": "ann-3",
+          "page": "p. 88",
+          "quote": "Optimal Bi surface coverage lies between 6.5% and 9.0%; beyond 12% formate selectivity overtakes C2 products.",
+          "comment": "Explains the sharp ethylene drop we recorded in EXP-03 Run B4.",
+          "kind": "Finding",
+          "createdAt": "2026-11-18T16:10:00.000Z"
+        }
+      ],
+      "addedAt": "2026-05-08T13:10:00.000Z",
+      "updatedAt": "2026-11-18T16:10:00.000Z"
+    },
+    {
+      "id": "pap-3",
+      "title": "Multi-Strata Urban Tree Canopies Reduce Pedestrian Radiant Heat Load Beyond Leaf Area Index Predictions",
+      "authors": [
+        "Oke, T. R.",
+        "Mills, G.",
+        "Voogt, J. A."
+      ],
+      "year": 2023,
+      "venue": "Urban Climate",
+      "doi": "10.1016/j.uclim.2023.101492",
+      "url": "https://doi.org/10.1016/j.uclim.2023.101492",
+      "abstract": "Field radiometry across 14 temperate districts reveals that understory shrub-and-canopy stratification lowers daytime mean radiant temperature by 4.8–7.2 °C relative to single-layer street plantings of identical crown cover.",
+      "keywords": [
+        "urban heat island",
+        "mean radiant temperature",
+        "canopy stratification",
+        "microclimate"
