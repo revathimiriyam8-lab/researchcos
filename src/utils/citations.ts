@@ -116,3 +116,122 @@ export function generateCitationKey(authors: string[], year: number, title: stri
 export function exportToBibTeX(entries: ReferenceEntry[]): string {
   return entries
     .map((entry) => {
+      const fields: string[] = [];
+      if (entry.authors.length > 0) fields.push(`  author = {${entry.authors.join(' and ')}}`);
+      fields.push(`  title = {${entry.title}}`);
+      if (entry.journal) {
+        const key = entry.entryType === 'inproceedings' ? 'booktitle' : 'journal';
+        fields.push(`  ${key} = {${entry.journal}}`);
+      }
+      if (entry.year) fields.push(`  year = {${entry.year}}`);
+      if (entry.volume) fields.push(`  volume = {${entry.volume}}`);
+      if (entry.issue) fields.push(`  number = {${entry.issue}}`);
+      if (entry.pages) fields.push(`  pages = {${entry.pages}}`);
+      if (entry.publisher) fields.push(`  publisher = {${entry.publisher}}`);
+      if (entry.doi) fields.push(`  doi = {${entry.doi}}`);
+      if (entry.url) fields.push(`  url = {${entry.url}}`);
+      if (entry.abstract) fields.push(`  abstract = {${entry.abstract}}`);
+      return `@${entry.entryType}{${entry.citationKey},\n${fields.join(',\n')}\n}`;
+    })
+    .join('\n\n');
+}
+
+export function exportToRIS(entries: ReferenceEntry[]): string {
+  const typeMap: Record<ReferenceType, string> = {
+    article: 'JOUR',
+    inproceedings: 'CONF',
+    book: 'BOOK',
+    incollection: 'CHAP',
+    thesis: 'THES',
+    misc: 'GEN',
+  };
+  return entries
+    .map((entry) => {
+      const lines: string[] = [`TY  - ${typeMap[entry.entryType] || 'GEN'}`];
+      lines.push(`TI  - ${entry.title}`);
+      for (const author of entry.authors) {
+        lines.push(`AU  - ${author}`);
+      }
+      if (entry.year) lines.push(`PY  - ${entry.year}`);
+      if (entry.journal) lines.push(`JO  - ${entry.journal}`);
+      if (entry.volume) lines.push(`VL  - ${entry.volume}`);
+      if (entry.issue) lines.push(`IS  - ${entry.issue}`);
+      if (entry.pages) {
+        const [sp, ep] = entry.pages.split(/[-–]/).map((s) => s.trim());
+        if (sp) lines.push(`SP  - ${sp}`);
+        if (ep) lines.push(`EP  - ${ep}`);
+      }
+      if (entry.publisher) lines.push(`PB  - ${entry.publisher}`);
+      if (entry.doi) lines.push(`DO  - ${entry.doi}`);
+      if (entry.url) lines.push(`UR  - ${entry.url}`);
+      if (entry.abstract) lines.push(`AB  - ${entry.abstract}`);
+      for (const tag of entry.tags) {
+        lines.push(`KW  - ${tag}`);
+      }
+      lines.push('ER  - ');
+      return lines.join('\n');
+    })
+    .join('\n\n');
+}
+
+export function parseBibTeX(input: string, projectId: string | null = null): ReferenceEntry[] {
+  const results: ReferenceEntry[] = [];
+  const entryRegex = /@([a-zA-Z]+)\s*\{\s*([^,\s]+)\s*,([\s\S]*?)\n\}/g;
+  const normalized = input.replace(/\r\n/g, '\n');
+
+  let match: RegExpExecArray | null;
+  while ((match = entryRegex.exec(normalized)) !== null) {
+    const rawType = match[1].toLowerCase();
+    const citationKey = match[2].trim();
+    const body = match[3];
+
+    const fieldMap: Record<string, string> = {};
+    const fieldRegex = /([a-zA-Z_]+)\s*=\s*(?:\{([\s\S]*?)\}|"([\s\S]*?)"|([0-9]+))\s*,?/g;
+    let fMatch: RegExpExecArray | null;
+    while ((fMatch = fieldRegex.exec(body)) !== null) {
+      const key = fMatch[1].toLowerCase();
+      const val = (fMatch[2] ?? fMatch[3] ?? fMatch[4] ?? '').replace(/\s+/g, ' ').trim();
+      fieldMap[key] = val;
+    }
+
+    const title = fieldMap.title || '';
+    if (!title) continue;
+
+    const authors = (fieldMap.author || '')
+      .split(/\s+and\s+/i)
+      .map((a) => a.trim())
+      .filter(Boolean);
+    const year = Number.parseInt(fieldMap.year || '', 10) || new Date().getFullYear();
+
+    const validTypes: ReferenceType[] = ['article', 'inproceedings', 'book', 'incollection', 'thesis', 'misc'];
+    const entryType: ReferenceType = validTypes.includes(rawType as ReferenceType)
+      ? (rawType as ReferenceType)
+      : 'misc';
+
+    results.push({
+      id: `ref-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      citationKey: citationKey || generateCitationKey(authors, year, title),
+      entryType,
+      title,
+      authors: authors.length > 0 ? authors : ['Unknown Author'],
+      year,
+      journal: fieldMap.journal || fieldMap.booktitle || '',
+      volume: fieldMap.volume || '',
+      issue: fieldMap.number || fieldMap.issue || '',
+      pages: fieldMap.pages || '',
+      publisher: fieldMap.publisher || '',
+      doi: fieldMap.doi || '',
+      url: fieldMap.url || '',
+      projectId,
+      abstract: fieldMap.abstract || '',
+      tags: fieldMap.keywords
+        ? fieldMap.keywords
+            .split(/[,;]/)
+            .map((t) => t.trim())
+            .filter(Boolean)
+        : [],
+      addedAt: new Date().toISOString(),
+    });
+  }
+
+  return results;
