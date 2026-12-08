@@ -83,3 +83,89 @@ export function formatBytes(bytes?: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
+
+export function generateProjectMarkdownReport(workspace: WorkspaceData, projectId: string | 'all'): string {
+  const targetProjects =
+    projectId === 'all' ? workspace.projects : workspace.projects.filter((p) => p.id === projectId);
+
+  const lines: string[] = [
+    '# ResearchOS Scientific Progress Report',
+    `Generated: ${new Date().toLocaleDateString('en-US', { dateStyle: 'long' })}`,
+    '',
+  ];
+
+  for (const project of targetProjects) {
+    const progress = computeProjectProgress(project);
+    const papers = workspace.papers.filter((p) => p.projectId === project.id);
+    const refs = workspace.references.filter((r) => r.projectId === project.id);
+    const notes = workspace.notes.filter((n) => n.projectId === project.id);
+    const exps = workspace.experiments.filter((e) => e.projectId === project.id);
+    const datasets = workspace.datasets.filter((d) => d.projectId === project.id);
+
+    lines.push(`## ${project.code}: ${project.title}`);
+    lines.push(`- **Lead Investigator:** ${project.lead} (${project.institution})`);
+    lines.push(`- **Discipline:** ${project.discipline} | **Stage:** ${project.stage} | **Status:** ${project.status} (${progress}% complete)`);
+    lines.push(`- **Timeline:** ${project.startDate} to ${project.targetDate}`);
+    lines.push('');
+    lines.push(project.description);
+    lines.push('');
+
+    if (project.objectives.length > 0) {
+      lines.push('### Research Objectives');
+      project.objectives.forEach((obj, idx) => lines.push(`${idx + 1}. ${obj}`));
+      lines.push('');
+    }
+
+    if (project.milestones.length > 0) {
+      lines.push('### Milestones');
+      project.milestones.forEach((m) =>
+        lines.push(`- [${m.completed ? 'x' : ' '}] ${m.title} (${m.stage}, Due: ${m.dueDate})`)
+      );
+      lines.push('');
+    }
+
+    if (exps.length > 0) {
+      lines.push('### Experiments & Outcomes');
+      exps.forEach((exp) => {
+        lines.push(`- **${exp.code} — ${exp.title}** (${exp.status})`);
+        lines.push(`  - Hypothesis: ${exp.hypothesis}`);
+        if (exp.summaryResult) lines.push(`  - Result: ${exp.summaryResult}`);
+      });
+      lines.push('');
+    }
+
+    if (notes.length > 0) {
+      lines.push('### Highlighted Research Findings');
+      notes.forEach((note) => {
+        const inlineFindings = extractHighlightedFindings(note.content);
+        const allFindings = [...note.findings.map((f) => f.text), ...inlineFindings];
+        const unique = Array.from(new Set(allFindings));
+        unique.forEach((f) => lines.push(`- "${f}" *(from ${note.title})*`));
+      });
+      lines.push('');
+    }
+
+    if (datasets.length > 0) {
+      lines.push('### Datasets');
+      datasets.forEach((ds) =>
+        lines.push(`- **${ds.name}** (${ds.rows.length} rows, ${ds.columns.length} columns): ${ds.description}`)
+      );
+      lines.push('');
+    }
+
+    if (refs.length > 0) {
+      lines.push('### Bibliography (APA)');
+      refs.forEach((r) => lines.push(`- ${formatCitation(r, 'APA')}`));
+      lines.push('');
+    } else if (papers.length > 0) {
+      lines.push('### Linked Papers');
+      papers.forEach((p) => lines.push(`- ${p.authors.join(', ')} (${p.year}). ${p.title}. ${p.venue}.`));
+      lines.push('');
+    }
+
+    lines.push('---');
+    lines.push('');
+  }
+
+  return lines.join('\n');
+}
