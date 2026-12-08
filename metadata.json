@@ -1,6 +1,8 @@
 {
-  "name": "ColorGrade",
-  "description": "Professional video color correction and grading studio with WebGL real-time preview, live scopes, 3D LUTs, multi-clip timeline, and FFmpeg rendering.",
+  "name": "ResearchOS",
+  "description": "A professional academic research management and scientific productivity platform with local JSON storage, project workspaces, library, reference manager, markdown notes, experiment tracking, dataset statistics, Chart.js analytics, and export tools.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
