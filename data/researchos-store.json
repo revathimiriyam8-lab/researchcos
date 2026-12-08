@@ -379,3 +379,194 @@
         "mean radiant temperature",
         "canopy stratification",
         "microclimate"
+      ],
+      "tags": [
+        "Baseline Study",
+        "Radiometry"
+      ],
+      "collectionId": "col-climate",
+      "projectId": "proj-canopy",
+      "readingStatus": "Cited",
+      "notes": "Cite in Section 4.2 when addressing Reviewer #2 on nocturnal sky-view factor trade-offs.",
+      "annotations": [
+        {
+          "id": "ann-4",
+          "page": "p. 11",
+          "quote": "Dense closed canopies trapped up to 0.7 °C of longwave radiation after 22:00 local solar time in narrow street canyons.",
+          "comment": "Directly corroborates our midnight sensor readings on Corridor C-04.",
+          "kind": "Critique",
+          "createdAt": "2026-11-29T10:05:00.000Z"
+        }
+      ],
+      "addedAt": "2025-10-02T09:00:00.000Z",
+      "updatedAt": "2026-11-29T10:05:00.000Z"
+    },
+    {
+      "id": "pap-4",
+      "title": "Wavelet-Based Phase-Amplitude Coupling Robustness Under Non-Stationary Cortical Noise",
+      "authors": [
+        "Tort, A. B. L.",
+        "Komorowski, R.",
+        "Eichenbaum, H."
+      ],
+      "year": 2022,
+      "venue": "Journal of Neurophysiology",
+      "doi": "10.1152/jn.00106.2022",
+      "url": "https://doi.org/10.1152/jn.00106.2022",
+      "abstract": "Comparative benchmark of modulation index, mean vector length, and surrogate block-resampling tests for phase-amplitude coupling under varying signal-to-noise ratios.",
+      "keywords": [
+        "phase-amplitude coupling",
+        "Morlet wavelet",
+        "signal processing",
+        "EEG"
+      ],
+      "tags": [
+        "Statistics",
+        "Methods"
+      ],
+      "collectionId": "col-neuro",
+      "projectId": "proj-spindle",
+      "readingStatus": "Reading",
+      "notes": "Verify 500-iteration time-shift surrogate count for our analysis pipeline.",
+      "annotations": [],
+      "addedAt": "2026-08-19T15:00:00.000Z",
+      "updatedAt": "2026-08-19T15:00:00.000Z"
+    }
+  ],
+  "references": [
+    {
+      "id": "ref-1",
+      "citationKey": "ngo2024spindles",
+      "entryType": "article",
+      "title": "Precision Phase-Locking of Fast Sleep Spindles to Slow-Oscillation Up-States Drives Hippocampal-Neocortical Transfer",
+      "authors": [
+        "Ngo, H.-V. V.",
+        "Born, J.",
+        "Martinetz, T."
+      ],
+      "year": 2024,
+      "journal": "Nature Neuroscience",
+      "volume": "27",
+      "issue": "3",
+      "pages": "410-421",
+      "publisher": "Nature Portfolio",
+      "doi": "10.1038/s41593-024-01621-9",
+      "url": "https://doi.org/10.1038/s41593-024-01621-9",
+      "projectId": "proj-spindle",
+      "paperId": "pap-1",
+      "abstract": "Closed-loop auditory phase locking enhances spindle coupling and declarative memory consolidation.",
+      "tags": [
+        "neuroscience",
+        "sleep",
+        "EEG"
+      ],
+      "addedAt": "2026-03-15T10:00:00.000Z"
+    },
+    {
+      "id": "ref-2",
+      "citationKey": "varela2025cubi",
+      "entryType": "article",
+      "title": "Bimetallic Copper-Bismuth Interfaces Stabilize *CO Dimers Under High-Current Neutral-pH Electroreduction",
+      "authors": [
+        "Varela, A. S.",
+        "Ju, W.",
+        "Strasser, P."
+      ],
+      "year": 2025,
+      "journal": "Nature Catalysis",
+      "volume": "8",
+      "issue": "2",
+      "pages": "84-96",
+      "publisher": "Nature Portfolio",
+      "doi": "10.1038/s41929-025-01184-2",
+      "url": "https://doi.org/10.1038/s41929-025-01184-2",
+      "projectId": "proj-catalyst",
+      "paperId": "pap-2",
+      "abstract": "Trace bismuth doping promotes C-C coupling on stepped Cu(100) surfaces.",
+      "tags": [
+        "catalysis",
+        "CO2RR"
+      ],
+      "addedAt": "2026-05-10T11:30:00.000Z"
+    },
+    {
+      "id": "ref-3",
+      "citationKey": "oke2023canopies",
+      "entryType": "article",
+      "title": "Multi-Strata Urban Tree Canopies Reduce Pedestrian Radiant Heat Load Beyond Leaf Area Index Predictions",
+      "authors": [
+        "Oke, T. R.",
+        "Mills, G.",
+        "Voogt, J. A."
+      ],
+      "year": 2023,
+      "journal": "Urban Climate",
+      "volume": "49",
+      "issue": "1",
+      "pages": "101492",
+      "publisher": "Elsevier",
+      "doi": "10.1016/j.uclim.2023.101492",
+      "url": "https://doi.org/10.1016/j.uclim.2023.101492",
+      "projectId": "proj-canopy",
+      "paperId": "pap-3",
+      "abstract": "Multi-strata canopies outperform single-layer plantings in daytime radiant cooling.",
+      "tags": [
+        "urban-climate",
+        "radiometry"
+      ],
+      "addedAt": "2025-10-05T14:20:00.000Z"
+    },
+    {
+      "id": "ref-4",
+      "citationKey": "tort2022pac",
+      "entryType": "article",
+      "title": "Wavelet-Based Phase-Amplitude Coupling Robustness Under Non-Stationary Cortical Noise",
+      "authors": [
+        "Tort, A. B. L.",
+        "Komorowski, R.",
+        "Eichenbaum, H."
+      ],
+      "year": 2022,
+      "journal": "Journal of Neurophysiology",
+      "volume": "128",
+      "issue": "4",
+      "pages": "1195-1210",
+      "publisher": "American Physiological Society",
+      "doi": "10.1152/jn.00106.2022",
+      "url": "https://doi.org/10.1152/jn.00106.2022",
+      "projectId": "proj-spindle",
+      "paperId": "pap-4",
+      "abstract": "Benchmark of phase-amplitude coupling metrics across SNR regimes.",
+      "tags": [
+        "methods",
+        "wavelets"
+      ],
+      "addedAt": "2026-08-20T09:15:00.000Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-1",
+      "title": "Closed-Loop Phase Locking Calibration Findings",
+      "projectId": "proj-spindle",
+      "content": "# Phase-Locking Calibration Summary\n\nAcross the first 48 overnight sessions, delivering 50 ms pink-noise bursts at **+18° past the slow-oscillation trough** yielded the cleanest spindle envelope alignment.\n\n==Closed-loop up-state stimulation increased overnight word-pair retention by +16.4% (p = 0.003) relative to yoked sham nights.==\n\n## Spectral Notes\n- Centro-parietal electrodes (Cz, Pz, CP1, CP2) exhibited the steepest fast-spindle density increase (13.4–14.8 Hz).\n- Slow spindles (9–11 Hz) showed negligible phase shift.\n- Cross-check artifact thresholds documented in [[EEG Artifact Rejection Protocol]].\n\n> Ensure surrogate block permutation uses N = 500 time shifts per subject before finalizing Table 2.",
+      "tags": [
+        "EEG",
+        "Spindles",
+        "Phase-Locking"
+      ],
+      "findings": [
+        {
+          "id": "fnd-1",
+          "text": "Closed-loop up-state stimulation increased overnight word-pair retention by +16.4% (p = 0.003) relative to yoked sham nights.",
+          "createdAt": "2026-12-03T15:00:00.000Z"
+        }
+      ],
+      "pinned": true,
+      "createdAt": "2026-11-12T10:30:00.000Z",
+      "updatedAt": "2026-12-06T17:10:00.000Z"
+    },
+    {
+      "id": "note-2",
+      "title": "EEG Artifact Rejection Protocol",
+      "projectId": "proj-spindle",
