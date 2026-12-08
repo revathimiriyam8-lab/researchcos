@@ -1,4 +1,4 @@
-node_modules
-dist
-workspace_data
-.env
+node_modules/
+build/
+dist/
+coverage/
