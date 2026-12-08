@@ -111,3 +111,116 @@ export function parseJSONDataset(text: string): { columns: string[]; rows: Datas
     Object.keys(obj).forEach((k) => columnSet.add(k));
   });
   const columns = Array.from(columnSet);
+
+  const rows: DatasetRecord[] = objects.map((obj) => {
+    const rec: DatasetRecord = {};
+    columns.forEach((col) => {
+      const val = obj[col];
+      if (val === undefined || val === null) {
+        rec[col] = null;
+      } else if (typeof val === 'number' || typeof val === 'boolean' || typeof val === 'string') {
+        rec[col] = val;
+      } else {
+        rec[col] = JSON.stringify(val);
+      }
+    });
+    return rec;
+  });
+
+  return { columns, rows };
+}
+
+export function exportToCSV(columns: string[], rows: DatasetRecord[]): string {
+  const escape = (val: DatasetCellValue): string => {
+    if (val === null || val === undefined) return '';
+    const str = String(val);
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+  const header = columns.map((c) => escape(c)).join(',');
+  const body = rows.map((row) => columns.map((c) => escape(row[c])).join(',')).join('\n');
+  return `${header}\n${body}`;
+}
+
+export function computeColumnStatsLocal(columns: string[], rows: DatasetRecord[]): ColumnStatistics[] {
+  return columns.map((col) => {
+    const values = rows.map((r) => r[col]);
+    const nonEmpty = values.filter((v) => v !== null && v !== undefined && String(v).trim() !== '');
+    const missing = rows.length - nonEmpty.length;
+    const uniqueSet = new Set(nonEmpty.map((v) => String(v)));
+
+    const numericValues = nonEmpty
+      .map((v) => (typeof v === 'number' ? v : Number(String(v).replace(/,/g, ''))))
+      .filter((n) => Number.isFinite(n));
+
+    const isNumeric = nonEmpty.length > 0 && numericValues.length / nonEmpty.length >= 0.8;
+
+    if (isNumeric && numericValues.length > 0) {
+      const sorted = [...numericValues].sort((a, b) => a - b);
+      const count = sorted.length;
+      const mean = sorted.reduce((acc, n) => acc + n, 0) / count;
+      const variance = sorted.reduce((acc, n) => acc + (n - mean) ** 2, 0) / (count > 1 ? count - 1 : 1);
+      const stdDev = Math.sqrt(variance);
+      const percentile = (p: number) => {
+        const idx = (count - 1) * p;
+        const lo = Math.floor(idx);
+        const hi = Math.ceil(idx);
+        return lo === hi ? sorted[lo] : sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+      };
+      const min = sorted[0];
+      const max = sorted[count - 1];
+      const binCount = Math.min(8, Math.max(4, Math.ceil(Math.sqrt(count))));
+      const span = max - min || 1;
+      const step = span / binCount;
+      const histogram = Array.from({ length: binCount }, (_, idx) => {
+        const start = min + idx * step;
+        const end = idx === binCount - 1 ? max : min + (idx + 1) * step;
+        const binItems = sorted.filter((v) =>
+          idx === binCount - 1 ? v >= start && v <= end : v >= start && v < end
+        );
+        return {
+          label: `${start.toFixed(1)}–${end.toFixed(1)}`,
+          count: binItems.length,
+        };
+      });
+
+      return {
+        column: col,
+        type: 'numeric',
+        count,
+        missing,
+        unique: uniqueSet.size,
+        mean: Number(mean.toFixed(4)),
+        median: Number(percentile(0.5).toFixed(4)),
+        stdDev: Number(stdDev.toFixed(4)),
+        variance: Number(variance.toFixed(4)),
+        min: Number(min.toFixed(4)),
+        q1: Number(percentile(0.25).toFixed(4)),
+        q3: Number(percentile(0.75).toFixed(4)),
+        max: Number(max.toFixed(4)),
+        histogram,
+      };
+    }
+
+    const freq = new Map<string, number>();
+    for (const v of nonEmpty) {
+      const k = String(v);
+      freq.set(k, (freq.get(k) ?? 0) + 1);
+    }
+    const topValues = Array.from(freq.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([value, count]) => ({ value, count }));
+
+    return {
+      column: col,
+      type: 'categorical',
+      count: nonEmpty.length,
+      missing,
+      unique: uniqueSet.size,
+      topValues,
+    };
+  });
+}
