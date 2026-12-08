@@ -125,3 +125,131 @@ export interface ReferenceEntry {
   url: string;
   projectId: string | null;
   paperId?: string | null;
+  abstract: string;
+  tags: string[];
+  addedAt: string;
+}
+
+export interface NoteFinding {
+  id: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface ResearchNote {
+  id: string;
+  title: string;
+  projectId: string | null;
+  content: string;
+  tags: string[];
+  findings: NoteFinding[];
+  pinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type VariableRole = 'Independent' | 'Dependent' | 'Control';
+
+export interface ExperimentVariable {
+  id: string;
+  name: string;
+  role: VariableRole;
+  unit: string;
+  rangeOrValue: string;
+}
+
+export type ObservationOutcome = 'Supported' | 'Partial' | 'Refuted' | 'Inconclusive';
+
+export interface ExperimentObservation {
+  id: string;
+  runLabel: string;
+  recordedAt: string;
+  metricName: string;
+  metricValue: number;
+  metricUnit: string;
+  notes: string;
+  outcome: ObservationOutcome;
+}
+
+export interface ExperimentHistoryEntry {
+  id: string;
+  timestamp: string;
+  summary: string;
+}
+
+export type ExperimentStatus = 'Planned' | 'Running' | 'Completed' | 'Inconclusive';
+
+export interface Experiment {
+  id: string;
+  code: string;
+  title: string;
+  projectId: string | null;
+  status: ExperimentStatus;
+  hypothesis: string;
+  procedureSteps: string[];
+  variables: ExperimentVariable[];
+  observations: ExperimentObservation[];
+  primaryMetricName: string;
+  primaryMetricUnit: string;
+  primaryMetricValue: number | null;
+  baselineValue: number | null;
+  summaryResult: string;
+  history: ExperimentHistoryEntry[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type DatasetCellValue = string | number | boolean | null;
+export type DatasetRecord = Record<string, DatasetCellValue>;
+
+export interface Dataset {
+  id: string;
+  name: string;
+  projectId: string | null;
+  sourceFormat: 'csv' | 'json';
+  description: string;
+  columns: string[];
+  rows: DatasetRecord[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ColumnStatistics {
+  column: string;
+  type: 'numeric' | 'categorical';
+  count: number;
+  missing: number;
+  unique: number;
+  mean?: number;
+  median?: number;
+  stdDev?: number;
+  variance?: number;
+  min?: number;
+  q1?: number;
+  q3?: number;
+  max?: number;
+  histogram?: { label: string; count: number }[];
+  topValues?: { value: string; count: number }[];
+}
+
+export interface ActivityItem {
+  id: string;
+  timestamp: string;
+  module: Exclude<ModuleId, 'dashboard' | 'analytics'>;
+  action: string;
+  entityTitle: string;
+  projectId?: string | null;
+}
+
+export interface WorkspaceData {
+  version: number;
+  updatedAt: string;
+  projects: ResearchProject[];
+  collections: LibraryCollection[];
+  papers: ResearchPaper[];
+  references: ReferenceEntry[];
+  notes: ResearchNote[];
+  experiments: Experiment[];
+  datasets: Dataset[];
+  activities: ActivityItem[];
+}
