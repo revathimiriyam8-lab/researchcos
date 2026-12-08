@@ -235,3 +235,122 @@ export function parseBibTeX(input: string, projectId: string | null = null): Ref
   }
 
   return results;
+}
+
+export function parseRIS(input: string, projectId: string | null = null): ReferenceEntry[] {
+  const blocks = input
+    .replace(/\r\n/g, '\n')
+    .split(/\nER\s*-\s*/i)
+    .map((b) => b.trim())
+    .filter(Boolean);
+
+  const typeReverse: Record<string, ReferenceType> = {
+    JOUR: 'article',
+    CONF: 'inproceedings',
+    BOOK: 'book',
+    CHAP: 'incollection',
+    THES: 'thesis',
+  };
+
+  const results: ReferenceEntry[] = [];
+
+  for (const block of blocks) {
+    const lines = block.split('\n');
+    let entryType: ReferenceType = 'misc';
+    let title = '';
+    const authors: string[] = [];
+    let year = new Date().getFullYear();
+    let journal = '';
+    let volume = '';
+    let issue = '';
+    let sp = '';
+    let ep = '';
+    let publisher = '';
+    let doi = '';
+    let url = '';
+    let abstract = '';
+    const tags: string[] = [];
+
+    for (const line of lines) {
+      const m = /^([A-Z0-9]{2})\s*-\s*(.*)$/.exec(line.trim());
+      if (!m) continue;
+      const tag = m[1];
+      const val = m[2].trim();
+      switch (tag) {
+        case 'TY':
+          entryType = typeReverse[val] || 'misc';
+          break;
+        case 'TI':
+        case 'T1':
+          if (!title) title = val;
+          break;
+        case 'AU':
+        case 'A1':
+          if (val) authors.push(val);
+          break;
+        case 'PY':
+        case 'Y1': {
+          const parsed = Number.parseInt(val.slice(0, 4), 10);
+          if (Number.isFinite(parsed)) year = parsed;
+          break;
+        }
+        case 'JO':
+        case 'JF':
+        case 'T2':
+          if (!journal) journal = val;
+          break;
+        case 'VL':
+          volume = val;
+          break;
+        case 'IS':
+          issue = val;
+          break;
+        case 'SP':
+          sp = val;
+          break;
+        case 'EP':
+          ep = val;
+          break;
+        case 'PB':
+          publisher = val;
+          break;
+        case 'DO':
+          doi = val;
+          break;
+        case 'UR':
+          url = val;
+          break;
+        case 'AB':
+          abstract = val;
+          break;
+        case 'KW':
+          if (val) tags.push(val);
+          break;
+      }
+    }
+
+    if (!title) continue;
+    const pages = sp && ep ? `${sp}-${ep}` : sp || ep;
+    results.push({
+      id: `ref-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      citationKey: generateCitationKey(authors, year, title),
+      entryType,
+      title,
+      authors: authors.length > 0 ? authors : ['Unknown Author'],
+      year,
+      journal,
+      volume,
+      issue,
+      pages,
+      publisher,
+      doi,
+      url,
+      projectId,
+      abstract,
+      tags,
+      addedAt: new Date().toISOString(),
+    });
+  }
+
+  return results;
+}
