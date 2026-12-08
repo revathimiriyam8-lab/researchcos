@@ -87,3 +87,93 @@ export function useWorkspace() {
         setLastSavedAt(payload.updatedAt || new Date().toISOString());
         setSyncError(null);
       } catch {
+        setSaveState('error');
+        setSyncError('Saved to browser storage, but writing to local JSON file failed.');
+      }
+    }, 350);
+  }, []);
+
+  const updateWorkspace = useCallback(
+    (
+      updater: (prev: WorkspaceData) => WorkspaceData,
+      activity?: Omit<ActivityItem, 'id' | 'timestamp'>
+    ) => {
+      setWorkspace((prev) => {
+        const now = new Date().toISOString();
+        const updated = updater(prev);
+        const nextActivities = activity
+          ? [
+              {
+                id: uid('act'),
+                timestamp: now,
+                ...activity,
+              },
+              ...updated.activities,
+            ].slice(0, 80)
+          : updated.activities;
+
+        const next: WorkspaceData = {
+          ...updated,
+          updatedAt: now,
+          activities: nextActivities,
+        };
+        if (hasLoadedServerRef.current) {
+          persistWorkspace(next);
+        }
+        return next;
+      });
+    },
+    [persistWorkspace]
+  );
+
+  const replaceWorkspace = useCallback(
+    async (next: WorkspaceData) => {
+      const normalized: WorkspaceData = {
+        ...next,
+        version: next.version || 1,
+        updatedAt: new Date().toISOString(),
+      };
+      setWorkspace(normalized);
+      persistWorkspace(normalized);
+    },
+    [persistWorkspace]
+  );
+
+  const resetWorkspace = useCallback(async (mode: 'seed' | 'empty') => {
+    try {
+      const res = await fetch('/api/workspace/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode }),
+      });
+      if (!res.ok) throw new Error('Reset failed');
+      const fresh = (await res.json()) as WorkspaceData;
+      setWorkspace(fresh);
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(fresh));
+      setLastSavedAt(fresh.updatedAt);
+      setSaveState('saved');
+      setSyncError(null);
+    } catch {
+      setSyncError('Unable to reset workspace on server.');
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimeoutRef.current) {
+        window.clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  return {
+    workspace,
+    isLoading,
+    saveState,
+    lastSavedAt,
+    syncError,
+    updateWorkspace,
+    replaceWorkspace,
+    resetWorkspace,
+  };
+}
