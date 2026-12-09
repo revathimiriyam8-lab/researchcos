@@ -646,3 +646,165 @@ export function ExperimentsModule({
                             onClick={() =>
                               mutateExperiment(selectedExp.id, (ex) => ({
                                 ...ex,
+                                procedureSteps: ex.procedureSteps.filter((_, i) => i !== idx),
+                              }))
+                            }
+                            className="text-[#8C8596] hover:text-[#B43B4A] shrink-0 cursor-pointer"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!newStep.trim()) return;
+                        mutateExperiment(
+                          selectedExp.id,
+                          (ex) => ({ ...ex, procedureSteps: [...ex.procedureSteps, newStep.trim()] }),
+                          'Updated experimental procedure steps.'
+                        );
+                        setNewStep('');
+                      }}
+                      className="flex gap-2 pt-2 border-t border-[#E6E1EE]"
+                    >
+                      <input
+                        type="text"
+                        value={newStep}
+                        onChange={(e) => setNewStep(e.target.value)}
+                        placeholder="Append procedure step..."
+                        className="flex-1 text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2.5 py-1.5"
+                      />
+                      <button
+                        type="submit"
+                        className="px-3 py-1.5 text-xs font-medium bg-[#5E4B8B] text-white rounded hover:bg-[#4A3973] cursor-pointer"
+                      >
+                        Add
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                {/* Observations & Results */}
+                <div className="bg-white p-5 space-y-4">
+                  <h3 className="text-sm font-semibold text-[#2D2A32]">
+                    Observations &amp; Trial Results ({selectedExp.observations.length})
+                  </h3>
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const numericVal = Number(obsValue);
+                      if (!obsRun.trim() || !Number.isFinite(numericVal)) return;
+                      mutateExperiment(
+                        selectedExp.id,
+                        (ex) => ({
+                          ...ex,
+                          primaryMetricValue: numericVal,
+                          observations: [
+                            {
+                              id: uid('obs'),
+                              runLabel: obsRun.trim(),
+                              recordedAt: new Date().toISOString().slice(0, 10),
+                              metricName: ex.primaryMetricName,
+                              metricValue: numericVal,
+                              metricUnit: ex.primaryMetricUnit,
+                              notes: obsNotes.trim(),
+                              outcome: obsOutcome,
+                            },
+                            ...ex.observations,
+                          ],
+                        }),
+                        `Logged run "${obsRun.trim()}" (${numericVal} ${selectedExp.primaryMetricUnit}, ${obsOutcome}).`,
+                        'Logged experiment observation'
+                      );
+                      setObsRun('');
+                      setObsValue('');
+                      setObsNotes('');
+                    }}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-2 pb-4 border-b border-[#E6E1EE]"
+                  >
+                    <input
+                      type="text"
+                      value={obsRun}
+                      onChange={(e) => setObsRun(e.target.value)}
+                      placeholder="Trial / Run label (e.g. Batch C2)"
+                      className="md:col-span-3 text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2.5 py-2"
+                      required
+                    />
+                    <input
+                      type="number"
+                      step="any"
+                      value={obsValue}
+                      onChange={(e) => setObsValue(e.target.value)}
+                      placeholder={`Value (${selectedExp.primaryMetricUnit})`}
+                      className="md:col-span-2 text-xs font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2.5 py-2"
+                      required
+                    />
+                    <select
+                      value={obsOutcome}
+                      onChange={(e) => setObsOutcome(e.target.value as ObservationOutcome)}
+                      className="md:col-span-2 text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2.5 py-2"
+                    >
+                      <option value="Supported">Supported</option>
+                      <option value="Partial">Partial</option>
+                      <option value="Refuted">Refuted</option>
+                      <option value="Inconclusive">Inconclusive</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={obsNotes}
+                      onChange={(e) => setObsNotes(e.target.value)}
+                      placeholder="Observation notes..."
+                      className="md:col-span-3 text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2.5 py-2"
+                    />
+                    <button
+                      type="submit"
+                      className="md:col-span-2 px-3 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded hover:bg-[#4A3973] whitespace-nowrap cursor-pointer"
+                    >
+                      Record Run
+                    </button>
+                  </form>
+
+                  {selectedExp.observations.length === 0 ? (
+                    <p className="text-xs text-[#8C8596] text-center py-4">
+                      No experimental observations recorded yet.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-[#E6E1EE]">
+                      {selectedExp.observations.map((obs) => (
+                        <div key={obs.id} className="py-3 flex items-start justify-between gap-4 text-xs">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-semibold text-[#2D2A32]">{obs.runLabel}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono text-[#5E4B8B] font-semibold tabular-nums">
+                                {obs.metricValue} {obs.metricUnit}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span
+                                className={`font-medium ${
+                                  obs.outcome === 'Supported'
+                                    ? 'text-[#2E6F52]'
+                                    : obs.outcome === 'Refuted'
+                                      ? 'text-[#B43B4A]'
+                                      : 'text-[#A6681B]'
+                                }`}
+                              >
+                                {obs.outcome}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono text-[#8C8596]">{formatShortDate(obs.recordedAt)}</span>
+                            </div>
+                            {obs.notes && <p className="text-[#625C6C] leading-relaxed">{obs.notes}</p>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Experiment History */}
+                <div className="bg-white p-5 space-y-3">
+                  <h3 className="text-sm font-semibold text-[#2D2A32]">Experiment History</h3>
