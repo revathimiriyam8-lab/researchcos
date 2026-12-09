@@ -558,3 +558,143 @@ Comparing 2%, 5%, 8%, and 12% Bi loadings at -0.85 V vs. RHE in 0.5 M KHCO₃:
 
 ==8% surface Bi doping delivered 71.4% C₂⁺ Faradaic efficiency while keeping H₂ evolution below 11.8%.==
 
+## Mechanisms
+- Raman peak at \`2055 cm⁻¹\` indicates stabilized bridge-bonded *CO intermediates.
+- Beyond 10% Bi, formate selectivity rises sharply due to contiguous Bi terrace formation.
+- Schedule 120-hour durability run using batch #CB-08D.`,
+        tags: ['Catalysis', 'Operando Raman', 'Selectivity'],
+        findings: [
+          {
+            id: 'fnd-3',
+            text: '8% surface Bi doping delivered 71.4% C₂⁺ Faradaic efficiency while keeping H₂ evolution below 11.8%.',
+            createdAt: '2026-12-05T09:45:00.000Z',
+          },
+        ],
+        pinned: true,
+        createdAt: '2026-11-20T09:00:00.000Z',
+        updatedAt: '2026-12-05T09:45:00.000Z',
+      },
+    ],
+    experiments: [
+      {
+        id: 'exp-1',
+        code: 'EXP-NS-01',
+        title: 'Up-State Acoustic Phase-Locking vs. Sham Control',
+        projectId: 'proj-spindle',
+        status: 'Completed',
+        hypothesis:
+          'Delivering phase-locked 50 ms pink-noise pulses at the slow-oscillation up-state (+18° phase) increases fast-spindle coupling strength and improves morning declarative recall by ≥12% compared to sham nights.',
+        procedureSteps: [
+          'Evening learning block: 120 semantically unrelated word pairs trained to 60% criterion.',
+          '128-channel EEG placement verified at <10 kΩ impedance across all scalp electrodes.',
+          'Real-time bandpass filter (0.5–1.25 Hz) triggers 50 ms 42 dB acoustic pulses during N3 sleep.',
+          'Morning recall test administered 45 minutes post-awakening to eliminate sleep inertia.',
+        ],
+        variables: [
+          { id: 'v-1', name: 'Acoustic Pulse Phase', role: 'Independent', unit: 'deg', rangeOrValue: '+18° vs. Sham' },
+          { id: 'v-2', name: 'Overnight Recall Delta', role: 'Dependent', unit: '%', rangeOrValue: '-5% to +30%' },
+          { id: 'v-3', name: 'Fast Spindle Density', role: 'Dependent', unit: 'events/min', rangeOrValue: '1.8 – 4.2' },
+          { id: 'v-4', name: 'Pulse Sound Pressure', role: 'Control', unit: 'dB SPL', rangeOrValue: '42.0 ± 0.5' },
+        ],
+        observations: [
+          {
+            id: 'obs-1',
+            runLabel: 'Cohort Block A (N=24)',
+            recordedAt: '2026-08-14',
+            metricName: 'Recall Improvement',
+            metricValue: 15.8,
+            metricUnit: '%',
+            notes: 'Consistent spindle entrainment in 21/24 subjects; zero micro-arousal spike.',
+            outcome: 'Supported',
+          },
+          {
+            id: 'obs-2',
+            runLabel: 'Cohort Block B (N=24)',
+            recordedAt: '2026-10-11',
+            metricName: 'Recall Improvement',
+            metricValue: 17.0,
+            metricUnit: '%',
+            notes: 'Reproduced effect size (Cohen d = 0.78); strongest coupling at Cz/Pz.',
+            outcome: 'Supported',
+          },
+        ],
+        primaryMetricName: 'Recall Improvement',
+        primaryMetricUnit: '%',
+        primaryMetricValue: 16.4,
+        baselineValue: 4.1,
+        summaryResult: 'Hypothesis supported: +16.4% mean recall gain vs. +4.1% sham baseline (p = 0.003).',
+        history: [
+          { id: 'h-1', timestamp: '2026-04-22T10:00:00.000Z', summary: 'Registered protocol and finalized variable ranges.' },
+          { id: 'h-2', timestamp: '2026-08-14T16:30:00.000Z', summary: 'Logged Cohort Block A observation (15.8% recall gain).' },
+          { id: 'h-3', timestamp: '2026-10-11T17:45:00.000Z', summary: 'Logged Cohort Block B observation (17.0% recall gain) and marked Completed.' },
+        ],
+        createdAt: '2026-04-22T10:00:00.000Z',
+        updatedAt: '2026-10-11T17:45:00.000Z',
+      },
+      {
+        id: 'exp-2',
+        code: 'EXP-EC-02',
+        title: 'Cu-Bi 8% Doping C₂⁺ Faradaic Efficiency Sweep',
+        projectId: 'proj-catalyst',
+        status: 'Running',
+        hypothesis:
+          'Surface doping of Cu(100) gas-diffusion electrodes with 8 at.% Bi increases C₂⁺ Faradaic efficiency above 68% at -0.85 V vs. RHE while suppressing H₂ below 12%.',
+        procedureSteps: [
+          'Electrodeposition of Bi onto nanoporous Cu substrate in 5 mM Bi(NO₃)₃ bath.',
+          'Assemble membrane electrode flow cell with 0.5 M KHCO₃ catholyte at 25 °C.',
+          'Apply potentiostatic steps from -0.65 V to -0.95 V vs. RHE with online GC sampling every 12 min.',
+          'Quantify liquid ethanol/acetate products via ¹H NMR post-run.',
+        ],
+        variables: [
+          { id: 'v-c1', name: 'Bi Surface Coverage', role: 'Independent', unit: 'at.%', rangeOrValue: '2, 5, 8, 12' },
+          { id: 'v-c2', name: 'C₂⁺ Faradaic Efficiency', role: 'Dependent', unit: '%', rangeOrValue: '40% – 80%' },
+          { id: 'v-c3', name: 'Applied Potential', role: 'Control', unit: 'V vs RHE', rangeOrValue: '-0.85 V' },
+        ],
+        observations: [
+          {
+            id: 'obs-c1',
+            runLabel: 'Sample CB-05 (5% Bi)',
+            recordedAt: '2026-11-02',
+            metricName: 'C₂⁺ Faradaic Efficiency',
+            metricValue: 63.2,
+            metricUnit: '%',
+            notes: 'Ethylene 47.1%, Ethanol 16.1%, H₂ 15.4%.',
+            outcome: 'Partial',
+          },
+          {
+            id: 'obs-c2',
+            runLabel: 'Sample CB-08 (8% Bi)',
+            recordedAt: '2026-11-24',
+            metricName: 'C₂⁺ Faradaic Efficiency',
+            metricValue: 71.4,
+            metricUnit: '%',
+            notes: 'Exceeded 68% target; H₂ dropped to 11.8%. Replicating stability run.',
+            outcome: 'Supported',
+          },
+          {
+            id: 'obs-c3',
+            runLabel: 'Sample CB-12 (12% Bi)',
+            recordedAt: '2026-12-01',
+            metricName: 'C₂⁺ Faradaic Efficiency',
+            metricValue: 51.9,
+            metricUnit: '%',
+            notes: 'Excess Bi shifted selectivity toward formate (28.6%).',
+            outcome: 'Refuted',
+          },
+        ],
+        primaryMetricName: 'C₂⁺ Faradaic Efficiency',
+        primaryMetricUnit: '%',
+        primaryMetricValue: 71.4,
+        baselineValue: 54.0,
+        summaryResult: '8% Bi optimal peak reached 71.4% FE (+17.4% over bare Cu baseline).',
+        history: [
+          { id: 'hc-1', timestamp: '2026-10-15T09:00:00.000Z', summary: 'Created electrodeposition matrix protocol.' },
+          { id: 'hc-2', timestamp: '2026-11-24T15:20:00.000Z', summary: 'Recorded 71.4% FE peak on CB-08 sample.' },
+          { id: 'hc-3', timestamp: '2026-12-01T14:10:00.000Z', summary: 'Confirmed selectivity drop-off at 12% Bi (51.9% FE).' },
+        ],
+        createdAt: '2026-10-15T09:00:00.000Z',
+        updatedAt: '2026-12-01T14:10:00.000Z',
+      },
+      {
+        id: 'exp-3',
+        code: 'EXP-CL-03',
