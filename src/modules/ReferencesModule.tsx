@@ -125,3 +125,131 @@ export function ReferencesModule({
       .filter(Boolean);
     const finalAuthors = authorList.length > 0 ? authorList : ['Unknown Author'];
 
+    const entry: ReferenceEntry = {
+      id: uid('ref'),
+      citationKey: generateCitationKey(finalAuthors, parsedYear, title.trim()),
+      entryType,
+      title: title.trim(),
+      authors: finalAuthors,
+      year: parsedYear,
+      journal: journal.trim(),
+      volume: volume.trim(),
+      issue: issue.trim(),
+      pages: pages.trim(),
+      publisher: publisher.trim(),
+      doi: doi.trim(),
+      url: url.trim(),
+      projectId: projectId || null,
+      abstract: '',
+      tags: [],
+      addedAt: new Date().toISOString(),
+    };
+
+    onUpdateWorkspace(
+      (prev) => ({ ...prev, references: [entry, ...prev.references] }),
+      {
+        module: 'references',
+        action: 'Added reference citation',
+        entityTitle: entry.citationKey,
+        projectId: entry.projectId,
+      }
+    );
+
+    setShowAddModal(false);
+    setTitle('');
+    setAuthors('');
+    setJournal('');
+    setVolume('');
+    setIssue('');
+    setPages('');
+    setPublisher('');
+    setDoi('');
+    setUrl('');
+    setFormError(null);
+  };
+
+  const handleImportSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!importText.trim()) {
+      setImportError('Paste or upload BibTeX/RIS content before importing.');
+      return;
+    }
+    const parsed =
+      importFormat === 'bibtex'
+        ? parseBibTeX(importText, importProjectId || null)
+        : parseRIS(importText, importProjectId || null);
+
+    if (parsed.length === 0) {
+      setImportError(
+        importFormat === 'bibtex'
+          ? 'No valid BibTeX entries found. Ensure entries use @article{key, title = {...}, ...}.'
+          : 'No valid RIS records found. Ensure entries include TY  -, TI  -, and ER  - lines.'
+      );
+      return;
+    }
+
+    onUpdateWorkspace(
+      (prev) => ({ ...prev, references: [...parsed, ...prev.references] }),
+      {
+        module: 'references',
+        action: `Imported ${parsed.length} ${importFormat.toUpperCase()} reference${parsed.length === 1 ? '' : 's'}`,
+        entityTitle: parsed[0].citationKey,
+        projectId: importProjectId || null,
+      }
+    );
+
+    setShowImportModal(false);
+    setImportText('');
+    setImportError(null);
+  };
+
+  const bibliographyText = useMemo(
+    () => bibTargets.map((r, idx) => formatCitation(r, style, idx + 1)).join('\n\n'),
+    [bibTargets, style]
+  );
+
+  return (
+    <div className="w-full bg-white divide-y divide-[#E6E1EE]">
+      <div className="px-5 py-3.5 bg-white flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 flex-1">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="w-4 h-4 text-[#8C8596] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search title, author, citation key, or DOI..."
+              className="w-full pl-9 pr-3 py-2 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md focus:outline-none focus:border-[#5E4B8B]"
+            />
+          </div>
+
+          <select
+            aria-label="Filter references by project"
+            value={projectFilter}
+            onChange={(e) => setProjectFilter(e.target.value)}
+            className="text-xs bg-white border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32]"
+          >
+            <option value="all">All Projects</option>
+            {workspace.projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code} — {p.title}
+              </option>
+            ))}
+          </select>
+
+          <div className="inline-flex items-center gap-1 p-1 bg-[#F5F2FA] border border-[#E6E1EE] rounded-lg">
+            {CITATION_STYLES.map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setStyle(st)}
+                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  style === st ? 'bg-white text-[#2D2A32] shadow-xs' : 'text-[#625C6C] hover:text-[#2D2A32]'
+                }`}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+        </div>
+
