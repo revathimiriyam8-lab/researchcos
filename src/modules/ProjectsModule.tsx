@@ -387,3 +387,198 @@ export function ProjectsModule({
               >
                 <input
                   type="text"
+                  value={newObjective}
+                  onChange={(e) => setNewObjective(e.target.value)}
+                  placeholder="Add measurable research objective..."
+                  className="flex-1 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32] focus:outline-none focus:border-[#5E4B8B]"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] whitespace-nowrap cursor-pointer"
+                >
+                  Add Objective
+                </button>
+              </form>
+            </div>
+
+            <div className="bg-white p-5 space-y-4">
+              <h3 className="text-sm font-semibold text-[#2D2A32]">Workspace Summary</h3>
+              <dl className="divide-y divide-[#F2EEF7] text-xs">
+                {[
+                  ['Library Papers', linkedPapers.length],
+                  ['Formatted References', linkedRefs.length],
+                  ['Research Notes', linkedNotes.length],
+                  ['Logged Experiments', linkedExperiments.length],
+                  ['Datasets Attached', linkedDatasets.length],
+                ].map(([label, count]) => (
+                  <div key={String(label)} className="py-2.5 flex items-center justify-between">
+                    <dt className="text-[#625C6C]">{label}</dt>
+                    <dd className="font-mono tabular-nums font-semibold text-[#2D2A32]">{count}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        )}
+
+        {workspaceTab === 'milestones' && (
+          <section className="bg-white p-5 space-y-5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newMsTitle.trim() || !newMsDue) return;
+                mutateProject(
+                  selectedProject.id,
+                  (p) => ({
+                    ...p,
+                    milestones: [
+                      ...p.milestones,
+                      {
+                        id: uid('ms'),
+                        title: newMsTitle.trim(),
+                        stage: newMsStage,
+                        dueDate: newMsDue,
+                        completed: false,
+                      },
+                    ],
+                  }),
+                  'Added project milestone'
+                );
+                setNewMsTitle('');
+                setNewMsDue('');
+              }}
+              className="grid grid-cols-1 md:grid-cols-12 gap-3 pb-4 border-b border-[#E6E1EE]"
+            >
+              <input
+                type="text"
+                value={newMsTitle}
+                onChange={(e) => setNewMsTitle(e.target.value)}
+                placeholder="Milestone title (e.g., Cohort Data Lock)..."
+                className="md:col-span-5 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32] focus:outline-none focus:border-[#5E4B8B]"
+                required
+              />
+              <select
+                value={newMsStage}
+                onChange={(e) => setNewMsStage(e.target.value as ProjectStage)}
+                className="md:col-span-3 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32]"
+              >
+                {STAGES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="date"
+                value={newMsDue}
+                onChange={(e) => setNewMsDue(e.target.value)}
+                className="md:col-span-2 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32]"
+                required
+              />
+              <button
+                type="submit"
+                className="md:col-span-2 px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] whitespace-nowrap cursor-pointer"
+              >
+                Add Milestone
+              </button>
+            </form>
+
+            {selectedProject.milestones.length === 0 ? (
+              <p className="text-xs text-[#8C8596] text-center py-6">
+                No milestones defined for this study yet.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#E6E1EE]">
+                {selectedProject.milestones.map((ms) => (
+                  <div key={ms.id} className="py-3 flex items-center justify-between gap-4">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        mutateProject(
+                          selectedProject.id,
+                          (p) => ({
+                            ...p,
+                            milestones: p.milestones.map((m) =>
+                              m.id === ms.id
+                                ? {
+                                    ...m,
+                                    completed: !m.completed,
+                                    completedAt: !m.completed ? new Date().toISOString().slice(0, 10) : undefined,
+                                  }
+                                : m
+                            ),
+                          }),
+                          ms.completed ? 'Reopened milestone' : 'Completed milestone'
+                        )
+                      }
+                      className="flex items-start gap-3 text-left min-w-0 cursor-pointer"
+                    >
+                      {ms.completed ? (
+                        <CheckSquare className="w-4 h-4 text-[#2E6F52] shrink-0 mt-0.5" />
+                      ) : (
+                        <Square className="w-4 h-4 text-[#8C8596] shrink-0 mt-0.5" />
+                      )}
+                      <div className="min-w-0">
+                        <div
+                          className={`text-sm font-medium ${
+                            ms.completed ? 'line-through text-[#8C8596]' : 'text-[#2D2A32]'
+                          }`}
+                        >
+                          {ms.title}
+                        </div>
+                        <div className="text-xs text-[#625C6C] mt-0.5">
+                          {ms.stage} · Due {formatShortDate(ms.dueDate)}
+                          {ms.completedAt ? ` · Completed ${formatShortDate(ms.completedAt)}` : ''}
+                        </div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Delete milestone"
+                      onClick={() =>
+                        mutateProject(selectedProject.id, (p) => ({
+                          ...p,
+                          milestones: p.milestones.filter((m) => m.id !== ms.id),
+                        }))
+                      }
+                      className="text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {workspaceTab === 'tasks' && (
+          <section className="bg-white p-5 space-y-5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newTaskTitle.trim() || !newTaskDue) return;
+                mutateProject(
+                  selectedProject.id,
+                  (p) => ({
+                    ...p,
+                    tasks: [
+                      ...p.tasks,
+                      {
+                        id: uid('tsk'),
+                        title: newTaskTitle.trim(),
+                        assignee: newTaskAssignee.trim() || selectedProject.lead,
+                        priority: newTaskPriority,
+                        dueDate: newTaskDue,
+                        completed: false,
+                      },
+                    ],
+                  }),
+                  'Added project task'
+                );
+                setNewTaskTitle('');
+                setNewTaskAssignee('');
+                setNewTaskDue('');
+              }}
+              className="grid grid-cols-1 md:grid-cols-12 gap-3 pb-4 border-b border-[#E6E1EE]"
+            >
