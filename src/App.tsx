@@ -210,3 +210,109 @@ export default function App() {
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon;
+                const active = activeModule === item.id;
+                const count = countFor(item.id);
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo(item.id)}
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-[13px] transition-colors whitespace-nowrap cursor-pointer ${
+                        active
+                          ? 'bg-[#ECE6F6] text-[#2D2A32] font-semibold'
+                          : 'text-[#625C6C] hover:bg-[#EFEAF7]/70 hover:text-[#2D2A32]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            active ? 'text-[#5E4B8B]' : 'text-[#8C8596]'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {count !== null && (
+                        <span className="font-mono tabular-nums text-[11px] text-[#8C8596]">
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="px-5 py-3.5 border-t border-[#E6E1EE] flex items-center justify-between gap-2 text-[11px] text-[#8C8596]">
+        <span>Local JSON · {workspace.projects.length} projects</span>
+        <button
+          type="button"
+          onClick={() => {
+            setShowLanding(true);
+            setMobileNavOpen(false);
+          }}
+          className="text-[#5E4B8B] hover:underline whitespace-nowrap cursor-pointer"
+        >
+          Home
+        </button>
+      </div>
+    </div>
+  );
+
+  if (showLanding) {
+    return (
+      <LandingPage workspace={workspace} onEnterWorkspace={enterWorkspaceFromLanding} />
+    );
+  }
+
+  return (
+    <div className="min-h-screen w-full flex bg-[#FAF9F7] text-[#2D2A32]">
+      {/* Desktop Sidebar */}
+      <aside className="no-print hidden lg:flex lg:flex-col w-64 shrink-0 bg-[#F5F2FA] border-r border-[#E6E1EE] sticky top-0 h-screen">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Drawer Sidebar */}
+      {mobileNavOpen && (
+        <div className="no-print fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-[#2D2A32]/35"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <aside className="relative z-10 w-64 max-w-[82vw] bg-[#F5F2FA] border-r border-[#E6E1EE] h-full">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Workspace Area — Full-bleed edge-to-edge */}
+      <div className="flex-1 min-w-0 w-full flex flex-col">
+        {/* Contextual Top Bar */}
+        <header className="no-print sticky top-0 z-30 w-full bg-white border-b border-[#E6E1EE] px-5 h-14 flex items-center justify-between gap-6">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="lg:hidden p-1.5 -ml-1 text-[#2D2A32] hover:bg-[#ECE6F6] rounded-md cursor-pointer"
+              aria-label="Open navigation menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#625C6C] min-w-0">
+              <button
+                type="button"
+                onClick={() => setShowLanding(true)}
+                className="hidden sm:inline whitespace-nowrap hover:text-[#2D2A32] cursor-pointer"
+              >
+                ResearchOS
+              </button>
+              <span className="hidden sm:inline text-[#C5B8DF]" aria-hidden="true">
+                /
+              </span>
+              <span className="font-medium text-[#2D2A32] truncate">{currentMeta.title}</span>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
