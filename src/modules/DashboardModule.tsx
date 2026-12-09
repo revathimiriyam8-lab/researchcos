@@ -217,3 +217,113 @@ export function DashboardModule({ workspace, onNavigate }: DashboardModuleProps)
                   className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   Create Project
+                </button>
+              </div>
+            ) : (
+              <div className="divide-y divide-[#E6E1EE]">
+                {workspace.projects.map((project) => {
+                  const pct = computeProjectProgress(project);
+                  const completedMs = project.milestones.filter((m) => m.completed).length;
+                  return (
+                    <button
+                      key={project.id}
+                      type="button"
+                      onClick={() => onNavigate('projects', project.id)}
+                      className="w-full text-left px-5 py-4 hover:bg-[#FAF8FD] transition-colors flex flex-col gap-2 cursor-pointer"
+                    >
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 text-xs text-[#625C6C]">
+                            <span className="font-mono text-[#5E4B8B] font-medium">{project.code}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{project.discipline}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{project.stage}</span>
+                          </div>
+                          <h3 className="text-sm font-semibold text-[#2D2A32] mt-1 truncate">
+                            {project.title}
+                          </h3>
+                        </div>
+                        <span
+                          className={`text-xs font-medium whitespace-nowrap shrink-0 ${
+                            project.status === 'Completed'
+                              ? 'text-[#2E6F52]'
+                              : project.status === 'In Review'
+                                ? 'text-[#A6681B]'
+                                : 'text-[#5E4B8B]'
+                          }`}
+                        >
+                          {project.status}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-1.5 bg-[#ECE6F6] rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all"
+                            style={{
+                              width: `${pct}%`,
+                              backgroundColor: pct === 100 ? '#4A7C6F' : '#5E4B8B',
+                            }}
+                          />
+                        </div>
+                        <span className="font-mono tabular-nums text-xs text-[#2D2A32] w-10 text-right">
+                          {pct}%
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#8C8596]">
+                        <span>{project.lead}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">
+                          {completedMs}/{project.milestones.length} milestones
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>Target {formatShortDate(project.targetDate)}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className="bg-white p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-base font-semibold text-[#2D2A32]">Research Completion Overview</h2>
+                <p className="text-xs text-[#625C6C] mt-0.5">
+                  Weighted milestone and task progress by project code.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('analytics')}
+                className="text-xs font-medium text-[#5E4B8B] hover:text-[#382A58] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Full Analytics
+              </button>
+            </div>
+            {workspace.projects.length > 0 ? (
+              <ChartCanvas
+                config={progressChartConfig}
+                height={Math.max(170, workspace.projects.length * 46)}
+                ariaLabel="Horizontal bar chart of project completion percentages"
+              />
+            ) : (
+              <p className="text-xs text-[#8C8596] py-8 text-center">
+                Add a research project to visualize completion progress.
+              </p>
+            )}
+          </section>
+        </div>
+
+        <div className="xl:col-span-5 divide-y divide-[#E6E1EE]">
+          <section className="bg-white">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E6E1EE]">
+              <h2 className="text-base font-semibold text-[#2D2A32]">Upcoming Deadlines</h2>
+              <CalendarClock className="w-4 h-4 text-[#8C8596]" />
+            </div>
+            {upcomingDeadlines.length === 0 ? (
+              <p className="px-5 py-6 text-xs text-[#8C8596] text-center">
+                No pending milestones or task deadlines scheduled.
+              </p>
+            ) : (
