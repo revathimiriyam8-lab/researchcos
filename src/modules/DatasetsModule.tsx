@@ -129,3 +129,134 @@ export function DatasetsModule({
     if (q) {
       rows = rows.filter((row) =>
         selectedDataset.columns.some((col) => String(row[col] ?? '').toLowerCase().includes(q))
+      );
+    }
+    if (sortCol) {
+      rows = [...rows].sort((a, b) => {
+        const av = a[sortCol];
+        const bv = b[sortCol];
+        if (av === bv) return 0;
+        if (av === null || av === undefined) return 1;
+        if (bv === null || bv === undefined) return -1;
+        const an = Number(av);
+        const bn = Number(bv);
+        const cmp =
+          Number.isFinite(an) && Number.isFinite(bn)
+            ? an - bn
+            : String(av).localeCompare(String(bv));
+        return sortDir === 'asc' ? cmp : -cmp;
+      });
+    }
+    return rows;
+  }, [selectedDataset, rowSearch, sortCol, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(processedRows.length / pageSize));
+  const pagedRows = useMemo(() => {
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * pageSize;
+    return processedRows.slice(start, start + pageSize);
+  }, [processedRows, page, pageSize, totalPages]);
+
+  const activeStat = useMemo(
+    () => statsList.find((s) => s.column === selectedStatCol) || statsList[0] || null,
+    [statsList, selectedStatCol]
+  );
+
+  const distChartConfig = useMemo<ChartConfiguration | null>(() => {
+    if (!activeStat) return null;
+    if (activeStat.type === 'numeric' && activeStat.histogram) {
+      return {
+        type: 'bar',
+        data: {
+          labels: activeStat.histogram.map((b) => b.label),
+          datasets: [
+            {
+              label: `${activeStat.column} Frequency`,
+              data: activeStat.histogram.map((b) => b.count),
+              backgroundColor: '#5E4B8B',
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#625C6C', font: { family: '"IBM Plex Mono", monospace', size: 10 } },
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#EFEBF4' },
+              ticks: { color: '#625C6C', precision: 0, font: { family: '"IBM Plex Mono", monospace', size: 11 } },
+            },
+          },
+        },
+      };
+    }
+    if (activeStat.topValues && activeStat.topValues.length > 0) {
+      return {
+        type: 'bar',
+        data: {
+          labels: activeStat.topValues.map((t) => t.value),
+          datasets: [
+            {
+              label: `${activeStat.column} Count`,
+              data: activeStat.topValues.map((t) => t.count),
+              backgroundColor: '#7E6BA8',
+              borderRadius: 4,
+            },
+          ],
+        },
+        options: {
+          indexAxis: 'y',
+          plugins: { legend: { display: false } },
+          scales: {
+            x: {
+              beginAtZero: true,
+              grid: { color: '#EFEBF4' },
+              ticks: { color: '#625C6C', precision: 0, font: { family: '"IBM Plex Mono", monospace', size: 11 } },
+            },
+            y: {
+              grid: { display: false },
+              ticks: { color: '#2D2A32', font: { size: 11 } },
+            },
+          },
+        },
+      };
+    }
+    return null;
+  }, [activeStat]);
+
+  const handleImportDataset = (e: React.FormEvent) => {
+    e.preventDefault();
+    setImportError(null);
+    if (!importRaw.trim()) {
+      setImportError('Upload or paste CSV or JSON data before importing.');
+      return;
+    }
+
+    const parsed =
+      importFormat === 'csv' ? parseCSV(importRaw) : parseJSONDataset(importRaw);
+    if (parsed.error || parsed.columns.length === 0) {
+      setImportError(parsed.error || 'Could not parse dataset.');
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const dataset: Dataset = {
+      id: uid('ds'),
+      name:
+        importName.trim() ||
+        `dataset_${workspace.datasets.length + 1}.${importFormat}`,
+      projectId: importProjectId || null,
+      sourceFormat: importFormat,
+      description: importDescription.trim() || `Imported ${importFormat.toUpperCase()} dataset.`,
+      columns: parsed.columns,
+      rows: parsed.rows,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    onUpdateWorkspace(
+      (prev) => ({ ...prev, datasets: [dataset, ...prev.datasets] }),
