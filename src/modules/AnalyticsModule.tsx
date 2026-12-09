@@ -215,3 +215,112 @@ export function AnalyticsModule({ workspace, onNavigate }: AnalyticsModuleProps)
           type="button"
           onClick={() => onNavigate('export')}
           className="px-3.5 py-2 text-xs font-medium bg-white border border-[#E6E1EE] text-[#2D2A32] rounded-md hover:border-[#5E4B8B] whitespace-nowrap cursor-pointer"
+        >
+          Export Progress Report
+        </button>
+      </div>
+
+      {/* Quantitative Summary Strip */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 bg-white divide-y lg:divide-y-0 divide-x divide-[#E6E1EE]">
+        <div className="p-4">
+          <div className="text-xs text-[#625C6C]">Milestone Completion</div>
+          <div className="font-mono tabular-nums text-2xl font-semibold text-[#2D2A32] mt-1">
+            {completedMilestones}/{totalMilestones}
+          </div>
+        </div>
+        <div className="p-4">
+          <div className="text-xs text-[#625C6C]">Experiment Trials</div>
+          <div className="font-mono tabular-nums text-2xl font-semibold text-[#2D2A32] mt-1">
+            {totalObservations}
+          </div>
+        </div>
+        <div className="p-4">
+          <div className="text-xs text-[#625C6C]">Dataset Records</div>
+          <div className="font-mono tabular-nums text-2xl font-semibold text-[#2D2A32] mt-1">
+            {totalDatasetRows.toLocaleString()}
+          </div>
+        </div>
+        <div className="p-4">
+          <div className="text-xs text-[#625C6C]">Formatted Citations</div>
+          <div className="font-mono tabular-nums text-2xl font-semibold text-[#2D2A32] mt-1">
+            {workspace.references.length}
+          </div>
+        </div>
+      </section>
+
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-[#E6E1EE]">
+        <section className="bg-white p-5">
+          <h2 className="text-base font-semibold text-[#2D2A32]">Project Completion Progress</h2>
+          <p className="text-xs text-[#625C6C] mt-0.5 mb-4">
+            Completion percentage weighted across project milestones and tasks.
+          </p>
+          {projects.length > 0 ? (
+            <ChartCanvas
+              config={completionConfig}
+              height={230}
+              ariaLabel="Project completion horizontal bar chart"
+            />
+          ) : (
+            <p className="text-xs text-[#8C8596] py-12 text-center">No projects match this status filter.</p>
+          )}
+        </section>
+
+        <section className="bg-white p-5">
+          <h2 className="text-base font-semibold text-[#2D2A32]">Research Activity Analysis</h2>
+          <p className="text-xs text-[#625C6C] mt-0.5 mb-4">
+            Volume of stored scientific records paired with recent workspace activity events.
+          </p>
+          <ChartCanvas
+            config={activityConfig}
+            height={230}
+            ariaLabel="Research activity and artifact distribution bar chart"
+          />
+        </section>
+      </div>
+
+      {/* Experiment Comparison + Timeline */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-[#E6E1EE]">
+        <section className="xl:col-span-5 bg-white p-5">
+          <h2 className="text-base font-semibold text-[#2D2A32]">Experiment Outcome Comparison</h2>
+          <p className="text-xs text-[#625C6C] mt-0.5 mb-4">
+            Baseline control measurement versus latest observed primary metric.
+          </p>
+          {workspace.experiments.length > 0 ? (
+            <ChartCanvas
+              config={experimentConfig}
+              height={240}
+              ariaLabel="Grouped bar chart comparing experiment baseline and observed metrics"
+            />
+          ) : (
+            <p className="text-xs text-[#8C8596] py-12 text-center">Log experiments to compare outcomes.</p>
+          )}
+        </section>
+
+        <section className="xl:col-span-7 bg-white p-5 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold text-[#2D2A32]">Research Timeline Visualization</h2>
+            <p className="text-xs text-[#625C6C] mt-0.5">
+              Project execution spans with plotted milestone checkpoints.
+            </p>
+          </div>
+
+          {!timelineMeta ? (
+            <p className="text-xs text-[#8C8596] py-12 text-center">No project timelines available.</p>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between font-mono text-[11px] text-[#8C8596] pb-2 border-b border-[#E6E1EE]">
+                <span>{timelineMeta.minLabel}</span>
+                <span>{timelineMeta.midLabel}</span>
+                <span>{timelineMeta.maxLabel}</span>
+              </div>
+
+              <div className="space-y-4">
+                {projects.map((proj) => {
+                  const left = timelineMeta.pct(proj.startDate);
+                  const right = timelineMeta.pct(proj.targetDate);
+                  const width = Math.max(4, right - left);
+                  const pctDone = computeProjectProgress(proj);
+                  return (
+                    <div key={proj.id} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
