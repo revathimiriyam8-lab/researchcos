@@ -192,3 +192,198 @@ export function ProjectsModule({
         papers: prev.papers.map((item) => (item.projectId === projectId ? { ...item, projectId: null } : item)),
         references: prev.references.map((item) => (item.projectId === projectId ? { ...item, projectId: null } : item)),
         notes: prev.notes.map((item) => (item.projectId === projectId ? { ...item, projectId: null } : item)),
+        experiments: prev.experiments.map((item) => (item.projectId === projectId ? { ...item, projectId: null } : item)),
+        datasets: prev.datasets.map((item) => (item.projectId === projectId ? { ...item, projectId: null } : item)),
+      }),
+      target ? { module: 'projects', action: 'Removed project', entityTitle: target.title } : undefined
+    );
+    setSelectedProjectId(null);
+  };
+
+  if (selectedProject) {
+    const progress = computeProjectProgress(selectedProject);
+    const linkedPapers = workspace.papers.filter((p) => p.projectId === selectedProject.id);
+    const linkedRefs = workspace.references.filter((r) => r.projectId === selectedProject.id);
+    const linkedNotes = workspace.notes.filter((n) => n.projectId === selectedProject.id);
+    const linkedExperiments = workspace.experiments.filter((e) => e.projectId === selectedProject.id);
+    const linkedDatasets = workspace.datasets.filter((d) => d.projectId === selectedProject.id);
+
+    return (
+      <div className="w-full divide-y divide-[#E6E1EE] bg-white">
+        <div className="px-5 py-3.5 bg-[#FAF9F7] flex flex-wrap items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => setSelectedProjectId(null)}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5E4B8B] hover:text-[#382A58] cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Back to Projects Directory
+          </button>
+
+          <div className="flex items-center gap-3">
+            <select
+              aria-label="Project stage"
+              value={selectedProject.stage}
+              onChange={(e) =>
+                mutateProject(
+                  selectedProject.id,
+                  (p) => ({ ...p, stage: e.target.value as ProjectStage }),
+                  `Moved stage to ${e.target.value}`
+                )
+              }
+              className="text-xs bg-white border border-[#E6E1EE] rounded-md px-3 py-1.5 text-[#2D2A32] focus:outline-none focus:border-[#5E4B8B]"
+            >
+              {STAGES.map((st) => (
+                <option key={st} value={st}>
+                  Stage: {st}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Project status"
+              value={selectedProject.status}
+              onChange={(e) =>
+                mutateProject(
+                  selectedProject.id,
+                  (p) => ({ ...p, status: e.target.value as ProjectStatus }),
+                  `Changed status to ${e.target.value}`
+                )
+              }
+              className="text-xs bg-white border border-[#E6E1EE] rounded-md px-3 py-1.5 text-[#2D2A32] focus:outline-none focus:border-[#5E4B8B]"
+            >
+              {STATUSES.map((st) => (
+                <option key={st} value={st}>
+                  Status: {st}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => handleDeleteProject(selectedProject.id)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#B43B4A] border border-[#E6E1EE] bg-white rounded-md hover:bg-[#FDF2F4] cursor-pointer whitespace-nowrap"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Delete
+            </button>
+          </div>
+        </div>
+
+        <section className="bg-white p-6">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#625C6C]">
+            <span className="font-mono font-medium text-[#5E4B8B]">{selectedProject.code}</span>
+            <span aria-hidden="true">·</span>
+            <span>{selectedProject.discipline}</span>
+            <span aria-hidden="true">·</span>
+            <span>{selectedProject.lead}</span>
+            <span aria-hidden="true">·</span>
+            <span>{selectedProject.institution}</span>
+          </div>
+          <h2 className="font-editorial text-2xl font-semibold text-[#2D2A32] mt-2">
+            {selectedProject.title}
+          </h2>
+          <p className="text-sm text-[#625C6C] leading-relaxed mt-2">
+            {selectedProject.description}
+          </p>
+
+          <div className="mt-5 pt-4 border-t border-[#E6E1EE] flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3 flex-1 min-w-[220px] max-w-md">
+              <span className="text-xs font-medium text-[#625C6C] whitespace-nowrap">Completion</span>
+              <div className="flex-1 h-2 bg-[#ECE6F6] rounded-full overflow-hidden">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${progress}%`,
+                    backgroundColor: progress === 100 ? '#4A7C6F' : '#5E4B8B',
+                  }}
+                />
+              </div>
+              <span className="font-mono tabular-nums text-xs font-semibold text-[#2D2A32]">{progress}%</span>
+            </div>
+            <div className="text-xs text-[#625C6C] font-mono tabular-nums">
+              {formatShortDate(selectedProject.startDate)} — {formatShortDate(selectedProject.targetDate)}
+            </div>
+          </div>
+        </section>
+
+        <div className="px-5 py-3 bg-[#FAF9F7]">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#F5F2FA] border border-[#E6E1EE] rounded-lg overflow-x-auto max-w-full">
+            {(
+              [
+                ['overview', 'Objectives & Summary'],
+                ['milestones', `Milestones (${selectedProject.milestones.length})`],
+                ['tasks', `Tasks (${selectedProject.tasks.length})`],
+                [
+                  'assets',
+                  `Linked Assets (${linkedPapers.length + linkedNotes.length + linkedExperiments.length + linkedDatasets.length})`,
+                ],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setWorkspaceTab(id)}
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  workspaceTab === id
+                    ? 'bg-white text-[#2D2A32] shadow-xs'
+                    : 'text-[#625C6C] hover:text-[#2D2A32]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {workspaceTab === 'overview' && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E1EE]">
+            <div className="lg:col-span-2 bg-white p-5 space-y-4">
+              <h3 className="text-sm font-semibold text-[#2D2A32]">Research Objectives</h3>
+              {selectedProject.objectives.length === 0 ? (
+                <p className="text-xs text-[#8C8596]">No objectives documented yet.</p>
+              ) : (
+                <ol className="space-y-2.5">
+                  {selectedProject.objectives.map((obj, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start justify-between gap-3 pb-2.5 border-b border-[#F2EEF7] last:border-0 last:pb-0 text-sm text-[#2D2A32]"
+                    >
+                      <span className="leading-relaxed">
+                        <span className="font-mono text-xs text-[#5E4B8B] mr-2">
+                          {String(idx + 1).padStart(2, '0')}.
+                        </span>
+                        {obj}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Remove objective"
+                        onClick={() =>
+                          mutateProject(
+                            selectedProject.id,
+                            (p) => ({ ...p, objectives: p.objectives.filter((_, i) => i !== idx) }),
+                            'Removed research objective'
+                          )
+                        }
+                        className="text-[#8C8596] hover:text-[#B43B4A] shrink-0 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!newObjective.trim()) return;
+                  mutateProject(
+                    selectedProject.id,
+                    (p) => ({ ...p, objectives: [...p.objectives, newObjective.trim()] }),
+                    'Added research objective'
+                  );
+                  setNewObjective('');
+                }}
+                className="flex gap-2 pt-2"
+              >
+                <input
+                  type="text"
