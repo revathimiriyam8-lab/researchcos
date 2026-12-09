@@ -115,3 +115,121 @@ export function ExportModule({
 
           <select
             aria-label="Bibliography citation style"
+            value={citationStyle}
+            onChange={(e) => setCitationStyle(e.target.value as CitationStyle)}
+            className="text-xs bg-white border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32]"
+          >
+            <option value="APA">Style: APA (7th)</option>
+            <option value="MLA">Style: MLA (9th)</option>
+            <option value="Chicago">Style: Chicago (17th)</option>
+            <option value="IEEE">Style: IEEE</option>
+          </select>
+        </div>
+      </section>
+
+      {statusMessage && (
+        <div className="no-print text-xs text-[#2E6F52] bg-[#F1F8F4] px-5 py-3">
+          {statusMessage}
+        </div>
+      )}
+      {errorMessage && (
+        <div className="no-print text-xs text-[#B43B4A] bg-[#FDF2F4] px-5 py-3">
+          {errorMessage}
+        </div>
+      )}
+
+      {/* Export Actions Grid */}
+      <div className="no-print grid grid-cols-1 md:grid-cols-2 bg-[#E6E1EE] gap-px">
+        {/* 1. Project & Printable PDF Reports */}
+        <section className="bg-white p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-semibold text-[#2D2A32]">Project &amp; Printable PDF Reports</h3>
+            <p className="text-xs text-[#625C6C] mt-1 leading-relaxed">
+              Compile project objectives, milestone status, experiments, highlighted findings, datasets, and bibliography into Markdown or a print-ready PDF report.
+            </p>
+            <div className="mt-2 font-mono text-[11px] text-[#8C8596] tabular-nums">
+              Scope: {scopedProjects.length} project{scopedProjects.length === 1 ? '' : 's'} ·{' '}
+              {scopedExperiments.length} experiments
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#F2EEF7]">
+            <button
+              type="button"
+              onClick={() => {
+                const md = generateProjectMarkdownReport(workspace, scope);
+                downloadTextFile(`researchos-report-${scopeSlug}.md`, md, 'text/markdown;charset=utf-8');
+                notify('Downloaded Markdown research report.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export Markdown (.md)
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPrintPreview((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              {showPrintPreview ? 'Hide Print Report' : 'Printable PDF Report'}
+            </button>
+          </div>
+        </section>
+
+        {/* 2. Bibliography Files */}
+        <section className="bg-white p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-semibold text-[#2D2A32]">Bibliography &amp; Citation Exports</h3>
+            <p className="text-xs text-[#625C6C] mt-1 leading-relaxed">
+              Export references as standard BibTeX (.bib), Research Information Systems (.ris), or formatted {citationStyle} reference lists.
+            </p>
+            <div className="mt-2 font-mono text-[11px] text-[#8C8596] tabular-nums">
+              {scopedRefs.length} reference entr{scopedRefs.length === 1 ? 'y' : 'ies'} ready
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#F2EEF7]">
+            <button
+              type="button"
+              disabled={scopedRefs.length === 0}
+              onClick={() => {
+                downloadTextFile(`bibliography-${scopeSlug}.bib`, exportToBibTeX(scopedRefs));
+                notify('Exported BibTeX (.bib) file.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] disabled:opacity-40 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              BibTeX (.bib)
+            </button>
+            <button
+              type="button"
+              disabled={scopedRefs.length === 0}
+              onClick={() => {
+                downloadTextFile(`bibliography-${scopeSlug}.ris`, exportToRIS(scopedRefs));
+                notify('Exported RIS (.ris) file.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] disabled:opacity-40 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              RIS (.ris)
+            </button>
+            <button
+              type="button"
+              disabled={scopedRefs.length === 0}
+              onClick={() => {
+                const txt = scopedRefs.map((r, i) => formatCitation(r, citationStyle, i + 1)).join('\n\n');
+                downloadTextFile(`bibliography-${citationStyle.toLowerCase()}-${scopeSlug}.txt`, txt);
+                notify(`Exported ${citationStyle} formatted bibliography.`);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] disabled:opacity-40 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              {citationStyle} (.txt)
+            </button>
+          </div>
+        </section>
+
+        {/* 3. Research Notes & Experiment Data */}
+        <section className="bg-white p-5 flex flex-col justify-between gap-4">
+          <div>
