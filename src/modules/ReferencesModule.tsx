@@ -508,3 +508,130 @@ export function ReferencesModule({
                     <option value="book">Book</option>
                     <option value="incollection">Book Chapter</option>
                     <option value="thesis">Thesis / Dissertation</option>
+                    <option value="misc">Preprint / Report</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Year *</label>
+                  <input
+                    type="number"
+                    value={year}
+                    onChange={(e) => setYear(e.target.value)}
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Project</label>
+                  <select
+                    value={projectId}
+                    onChange={(e) => setProjectId(e.target.value)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  >
+                    <option value="">None</option>
+                    {workspace.projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">Title *</label>
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">
+                  Authors (semicolon-separated, e.g. Last, F. M.; Second, A.)
+                </label>
+                <input
+                  type="text"
+                  value={authors}
+                  onChange={(e) => setAuthors(e.target.value)}
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Journal / Venue</label>
+                  <input
+                    type="text"
+                    value={journal}
+                    onChange={(e) => setJournal(e.target.value)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Volume</label>
+                  <input
+                    type="text"
+                    value={volume}
+                    onChange={(e) => setVolume(e.target.value)}
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Issue</label>
+                  <input
+                    type="text"
+                    value={issue}
+                    onChange={(e) => setIssue(e.target.value)}
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Pages</label>
+                  <input
+                    type="text"
+                    value={pages}
+                    onChange={(e) => setPages(e.target.value)}
+                    placeholder="112-128"
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Publisher</label>
+                  <input
+                    type="text"
+                    value={publisher}
+                    onChange={(e) => setPublisher(e.target.value)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">DOI</label>
+                  <input
+                    type="text"
+                    value={doi}
+                    onChange={(e) => setDoi(e.target.value)}
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E1EE]">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 text-xs font-medium text-[#625C6C] border border-[#E6E1EE] rounded-md cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+                >
+                  Save Citation
+                </button>
+              </div>
