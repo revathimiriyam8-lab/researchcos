@@ -539,3 +539,139 @@ export function NotesModule({
                                     createdAt: new Date().toISOString(),
                                   },
                                   ...n.findings,
+                                ],
+                                updatedAt: new Date().toISOString(),
+                              }
+                            : n
+                        ),
+                      }),
+                      {
+                        module: 'notes',
+                        action: 'Pinned research finding',
+                        entityTitle: selectedNote.title,
+                        projectId: selectedNote.projectId,
+                      }
+                    );
+                    setNewFindingText('');
+                  }}
+                  className="flex gap-2"
+                >
+                  <input
+                    type="text"
+                    value={newFindingText}
+                    onChange={(e) => setNewFindingText(e.target.value)}
+                    placeholder="Pin an important finding..."
+                    className="flex-1 text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-1.5 focus:outline-none focus:border-[#5E4B8B]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3 py-1.5 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+                  >
+                    Pin
+                  </button>
+                </form>
+
+                {inlineFindings.length === 0 && selectedNote.findings.length === 0 ? (
+                  <p className="text-xs text-[#8C8596]">
+                    Wrap key claims in ==double equals== inside your note or pin them above.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-[#F2EEF7] text-xs space-y-1">
+                    {inlineFindings.map((text, idx) => (
+                      <li key={`in-${idx}`} className="py-2 text-[#2D2A32] leading-relaxed">
+                        <span className="font-mono text-[10px] text-[#5E4B8B] mr-2">INLINE</span>
+                        {text}
+                      </li>
+                    ))}
+                    {selectedNote.findings.map((f) => (
+                      <li
+                        key={f.id}
+                        className="py-2 flex items-start justify-between gap-2 text-[#2D2A32] leading-relaxed"
+                      >
+                        <span>
+                          <span className="font-mono text-[10px] text-[#2E6F52] mr-2">PINNED</span>
+                          {f.text}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Remove pinned finding"
+                          onClick={() =>
+                            mutateNote(selectedNote.id, (n) => ({
+                              ...n,
+                              findings: n.findings.filter((item) => item.id !== f.id),
+                            }))
+                          }
+                          className="text-[#8C8596] hover:text-[#B43B4A] shrink-0 cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section className="bg-white p-5 space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#2D2A32]">
+                    Outgoing Links ({outgoingLinks.length})
+                  </h3>
+                  {outgoingLinks.length === 0 ? (
+                    <p className="text-xs text-[#8C8596] mt-1">
+                      Use [[Note Title]] syntax to cross-reference related notes.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 divide-y divide-[#F2EEF7]">
+                      {outgoingLinks.map((title) => {
+                        const exists = workspace.notes.some(
+                          (n) => n.title.trim().toLowerCase() === title.toLowerCase()
+                        );
+                        return (
+                          <li key={title} className="py-1.5 flex items-center justify-between text-xs">
+                            <button
+                              type="button"
+                              onClick={() => handleWikiNavigate(title)}
+                              className="text-[#5E4B8B] hover:underline font-medium cursor-pointer"
+                            >
+                              {title}
+                            </button>
+                            <span className="text-[11px] text-[#8C8596]">
+                              {exists ? 'Open note' : 'Create note'}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="pt-3 border-t border-[#E6E1EE]">
+                  <h3 className="text-sm font-semibold text-[#2D2A32]">
+                    Backlinks ({backlinks.length})
+                  </h3>
+                  {backlinks.length === 0 ? (
+                    <p className="text-xs text-[#8C8596] mt-1">No other notes link here yet.</p>
+                  ) : (
+                    <ul className="mt-2 divide-y divide-[#F2EEF7]">
+                      {backlinks.map((bn) => (
+                        <li key={bn.id} className="py-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedNoteId(bn.id)}
+                            className="text-xs text-[#5E4B8B] hover:underline font-medium cursor-pointer"
+                          >
+                            {bn.title}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </section>
+            </div>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
