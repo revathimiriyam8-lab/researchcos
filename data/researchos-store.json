@@ -952,3 +952,194 @@
           "subject_id": "SUB-010",
           "condition": "Sham",
           "spindle_density": 2.47,
+          "phase_locking_val": 0.46,
+          "recall_delta_pct": 4.2,
+          "n3_duration_min": 88
+        },
+        {
+          "subject_id": "SUB-011",
+          "condition": "Closed-Loop",
+          "spindle_density": 3.28,
+          "phase_locking_val": 0.71,
+          "recall_delta_pct": 15.1,
+          "n3_duration_min": 93
+        },
+        {
+          "subject_id": "SUB-012",
+          "condition": "Sham",
+          "spindle_density": 2.61,
+          "phase_locking_val": 0.5,
+          "recall_delta_pct": 4.9,
+          "n3_duration_min": 90
+        },
+        {
+          "subject_id": "SUB-013",
+          "condition": "Closed-Loop",
+          "spindle_density": 3.74,
+          "phase_locking_val": 0.77,
+          "recall_delta_pct": 17.8,
+          "n3_duration_min": 101
+        },
+        {
+          "subject_id": "SUB-014",
+          "condition": "Sham",
+          "spindle_density": 2.34,
+          "phase_locking_val": 0.43,
+          "recall_delta_pct": 3.4,
+          "n3_duration_min": 84
+        },
+        {
+          "subject_id": "SUB-015",
+          "condition": "Closed-Loop",
+          "spindle_density": 3.09,
+          "phase_locking_val": 0.66,
+          "recall_delta_pct": 13.5,
+          "n3_duration_min": 90
+        },
+        {
+          "subject_id": "SUB-016",
+          "condition": "Sham",
+          "spindle_density": 2.55,
+          "phase_locking_val": 0.49,
+          "recall_delta_pct": 4.1,
+          "n3_duration_min": 92
+        }
+      ],
+      "createdAt": "2026-10-14T11:00:00.000Z",
+      "updatedAt": "2026-12-01T10:15:00.000Z"
+    },
+    {
+      "id": "ds-catalyst",
+      "name": "cubi_faradaic_efficiency_runs.json",
+      "projectId": "proj-catalyst",
+      "sourceFormat": "json",
+      "description": "Gas-diffusion cell chronoamperometry and GC/NMR product selectivity across Cu-Bi doping ratios.",
+      "columns": [
+        "batch_id",
+        "bi_loading_pct",
+        "potential_v_rhe",
+        "fe_c2h4_pct",
+        "fe_etoh_pct",
+        "fe_h2_pct",
+        "current_density_ma"
+      ],
+      "rows": [
+        {
+          "batch_id": "CB-00A",
+          "bi_loading_pct": 0,
+          "potential_v_rhe": -0.85,
+          "fe_c2h4_pct": 38.2,
+          "fe_etoh_pct": 15.8,
+          "fe_h2_pct": 22.1,
+          "current_density_ma": 185
+        },
+        {
+          "batch_id": "CB-02A",
+          "bi_loading_pct": 2,
+          "potential_v_rhe": -0.85,
+          "fe_c2h4_pct": 42.6,
+          "fe_etoh_pct": 16.4,
+          "fe_h2_pct": 18.7,
+          "current_density_ma": 192
+        },
+        {
+          "batch_id": "CB-05A",
+          "bi_loading_pct": 5,
+          "potential_v_rhe": -0.85,
+          "fe_c2h4_pct": 47.1,
+          "fe_etoh_pct": 16.1,
+          "fe_h2_pct": 15.4,
+          "current_density_ma": 198
+        },
+        {
+          "batch_id": "CB-08A",
+          "bi_loading_pct": 8,
+          "potential_v_rhe": -0.85,
+          "fe_c2h4_pct": 52.8,
+          "fe_etoh_pct": 18.6,
+          "fe_h2_pct": 11.8,
+          "current_density_ma": 204
+        },
+        {
+          "batch_id": "CB-08B",
+          "bi_loading_pct": 8,
+          "potential_v_rhe": -0.85,
+          "fe_c2h4_pct": 51.9,
+          "fe_etoh_pct": 19.1,
+          "fe_h2_pct": 12,
+          "current_density_ma": 202
+        },
+        {
+          "batch_id": "CB-10A",
+          "bi_loading_pct": 10,
+          "potential_v_rhe": -0.85,
+          "fe_c2h4_pct": 43.4,
+          "fe_etoh_pct": 14.2,
+          "fe_h2_pct": 13.5,
+          "current_density_ma": 196
+        },
+        {
+          "batch_id": "CB-12A",
+          "bi_loading_pct": 12,
+          "potential_v_rhe": -0.85,
+          "fe_c2h4_pct": 37.9,
+          "fe_etoh_pct": 14,
+          "fe_h2_pct": 14.9,
+          "current_density_ma": 190
+        }
+      ],
+      "createdAt": "2026-11-26T15:40:00.000Z",
+      "updatedAt": "2026-12-04T09:10:00.000Z"
+    }
+  ],
+  "activities": [
+    {
+      "id": "act-1",
+      "timestamp": "2026-12-07T11:20:00.000Z",
+      "module": "projects",
+      "action": "Updated milestone schedule",
+      "entityTitle": "Copper-Bismuth Nanostructured CO₂ Electroreduction",
+      "projectId": "proj-catalyst"
+    },
+    {
+      "id": "act-2",
+      "timestamp": "2026-12-06T17:10:00.000Z",
+      "module": "notes",
+      "action": "Highlighted key finding",
+      "entityTitle": "Closed-Loop Phase Locking Calibration Findings",
+      "projectId": "proj-spindle"
+    },
+    {
+      "id": "act-3",
+      "timestamp": "2026-12-04T09:10:00.000Z",
+      "module": "datasets",
+      "action": "Updated dataset records",
+      "entityTitle": "cubi_faradaic_efficiency_runs.json",
+      "projectId": "proj-catalyst"
+    },
+    {
+      "id": "act-4",
+      "timestamp": "2026-12-01T14:10:00.000Z",
+      "module": "experiments",
+      "action": "Logged trial observation",
+      "entityTitle": "Cu-Bi 8% Doping C₂⁺ Faradaic Efficiency Sweep",
+      "projectId": "proj-catalyst"
+    },
+    {
+      "id": "act-5",
+      "timestamp": "2026-11-29T10:05:00.000Z",
+      "module": "library",
+      "action": "Added page annotation",
+      "entityTitle": "Multi-Strata Urban Tree Canopies Reduce Pedestrian Radiant Heat Load",
+      "projectId": "proj-canopy"
+    },
+    {
+      "id": "act-6",
+      "timestamp": "2026-11-20T09:00:00.000Z",
+      "module": "references",
+      "action": "Connected citation entry",
+      "entityTitle": "varela2025cubi (Nature Catalysis)",
+      "projectId": "proj-catalyst"
+    }
+  ]
+}
