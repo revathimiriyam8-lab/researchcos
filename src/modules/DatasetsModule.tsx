@@ -653,3 +653,135 @@ export function DatasetsModule({
               </h2>
               <button
                 type="button"
+                onClick={() => {
+                  setShowImportModal(false);
+                  setImportError(null);
+                }}
+                className="text-[#8C8596] hover:text-[#2D2A32] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleImportDataset} className="space-y-4">
+              {importError && (
+                <div className="text-xs text-[#B43B4A] bg-[#FDF2F4] border border-[#F1C9CF] rounded-md px-3 py-2">
+                  {importError}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-1 p-1 bg-[#F5F2FA] border border-[#E6E1EE] rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setImportFormat('csv')}
+                    className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                      importFormat === 'csv' ? 'bg-white text-[#2D2A32] shadow-xs' : 'text-[#625C6C]'
+                    }`}
+                  >
+                    CSV (.csv)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setImportFormat('json')}
+                    className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                      importFormat === 'json' ? 'bg-white text-[#2D2A32] shadow-xs' : 'text-[#625C6C]'
+                    }`}
+                  >
+                    JSON (.json)
+                  </button>
+                </div>
+
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#FAF9F7] border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  Select File
+                  <input
+                    type="file"
+                    accept=".csv,.json,text/csv,application/json"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const txt = await file.text();
+                      setImportRaw(txt);
+                      if (!importName.trim()) setImportName(file.name);
+                      if (file.name.toLowerCase().endsWith('.json')) setImportFormat('json');
+                      if (file.name.toLowerCase().endsWith('.csv')) setImportFormat('csv');
+                    }}
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Dataset Filename</label>
+                  <input
+                    type="text"
+                    value={importName}
+                    onChange={(e) => setImportName(e.target.value)}
+                    placeholder="assay_measurements.csv"
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Linked Project</label>
+                  <select
+                    value={importProjectId}
+                    onChange={(e) => setImportProjectId(e.target.value)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  >
+                    <option value="">None</option>
+                    {workspace.projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">Description</label>
+                <input
+                  type="text"
+                  value={importDescription}
+                  onChange={(e) => setImportDescription(e.target.value)}
+                  placeholder="Experimental cohort, units, or preprocessing notes..."
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                />
+              </div>
+
+              <textarea
+                rows={7}
+                value={importRaw}
+                onChange={(e) => setImportRaw(e.target.value)}
+                placeholder={
+                  importFormat === 'csv'
+                    ? 'sample_id,group,concentration_mg,response_pct\nS01,Control,0.0,12.4\nS02,Treated,5.0,34.8'
+                    : '[{"sample_id": "S01", "group": "Control", "response_pct": 12.4}]'
+                }
+                className="w-full font-mono text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md p-3 focus:outline-none focus:border-[#5E4B8B]"
+              />
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowImportModal(false)}
+                  className="px-4 py-2 text-xs font-medium text-[#625C6C] border border-[#E6E1EE] rounded-md cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+                >
+                  Parse &amp; Import Dataset
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
