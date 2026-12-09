@@ -920,3 +920,188 @@ export function LibraryModule({
                 <div className="text-xs text-[#B43B4A] bg-[#FDF2F4] border border-[#F1C9CF] rounded-md px-3 py-2">
                   {formError}
                 </div>
+              )}
+
+              <div className="border border-dashed border-[#C5B8DF] bg-[#FAF8FD] rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <FileUp className="w-5 h-5 text-[#5E4B8B] shrink-0" />
+                  <div>
+                    <div className="text-xs font-medium text-[#2D2A32]">
+                      {uploadedPdf
+                        ? `Attached: ${uploadedPdf.pdfFileName} (${formatBytes(uploadedPdf.pdfSizeBytes)})`
+                        : 'Optional: Import PDF manuscript (up to 15 MB)'}
+                    </div>
+                    <div className="text-[11px] text-[#625C6C]">
+                      Stored locally on server for inline preview and archiving.
+                    </div>
+                  </div>
+                </div>
+                <label className="px-3 py-1.5 text-xs font-medium bg-white border border-[#E6E1EE] text-[#2D2A32] rounded-md hover:border-[#5E4B8B] cursor-pointer whitespace-nowrap">
+                  {pdfUploading ? 'Uploading...' : 'Select PDF'}
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    className="hidden"
+                    onChange={(e) => handlePdfSelect(e.target.files?.[0] || null)}
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">Paper Title *</label>
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 focus:outline-none focus:border-[#5E4B8B]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">
+                    Authors (semicolon-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={authorsText}
+                    onChange={(e) => setAuthorsText(e.target.value)}
+                    placeholder="Smith, J. A.; Chen, L."
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Year *</label>
+                  <input
+                    type="number"
+                    value={year}
+                    onChange={(e) => setYear(e.target.value)}
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Journal / Venue</label>
+                  <input
+                    type="text"
+                    value={venue}
+                    onChange={(e) => setVenue(e.target.value)}
+                    placeholder="Nature Neuroscience"
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">DOI</label>
+                  <input
+                    type="text"
+                    value={doi}
+                    onChange={(e) => setDoi(e.target.value)}
+                    placeholder="10.1038/..."
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">URL</label>
+                  <input
+                    type="url"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    placeholder="https://doi.org/..."
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Collection</label>
+                  <select
+                    value={collectionId}
+                    onChange={(e) => setCollectionId(e.target.value)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  >
+                    <option value="">Unfiled</option>
+                    {workspace.collections.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Linked Project</label>
+                  <select
+                    value={projectId}
+                    onChange={(e) => setProjectId(e.target.value)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  >
+                    <option value="">None</option>
+                    {workspace.projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.code} — {p.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">
+                    Keywords (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={keywordsText}
+                    onChange={(e) => setKeywordsText(e.target.value)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">
+                    Tags (comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={tagsText}
+                    onChange={(e) => setTagsText(e.target.value)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">Abstract</label>
+                <textarea
+                  rows={3}
+                  value={abstractText}
+                  onChange={(e) => setAbstractText(e.target.value)}
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E1EE]">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 text-xs font-medium text-[#625C6C] border border-[#E6E1EE] rounded-md cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={pdfUploading}
+                  className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] disabled:opacity-50 cursor-pointer"
+                >
+                  Save to Library
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
