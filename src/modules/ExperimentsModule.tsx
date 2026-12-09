@@ -484,3 +484,165 @@ export function ExperimentsModule({
                         }}
                         className="p-1.5 border border-[#E6E1EE] rounded-md text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
                       >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#625C6C] mb-1">Hypothesis</label>
+                    <textarea
+                      rows={2}
+                      value={selectedExp.hypothesis}
+                      onChange={(e) =>
+                        mutateExperiment(selectedExp.id, (ex) => ({ ...ex, hypothesis: e.target.value }))
+                      }
+                      className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32] focus:outline-none focus:border-[#5E4B8B]"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[#E6E1EE]">
+                    <div>
+                      <div className="text-[11px] text-[#625C6C]">Primary Metric</div>
+                      <div className="text-sm font-medium text-[#2D2A32] mt-0.5">
+                        {selectedExp.primaryMetricName} ({selectedExp.primaryMetricUnit})
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-[#625C6C]">Baseline Value</div>
+                      <div className="font-mono tabular-nums text-lg font-semibold text-[#625C6C]">
+                        {selectedExp.baselineValue !== null ? selectedExp.baselineValue : '—'}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-[#625C6C]">Latest Observed Result</div>
+                      <div className="font-mono tabular-nums text-lg font-semibold text-[#5E4B8B]">
+                        {selectedExp.primaryMetricValue !== null
+                          ? `${selectedExp.primaryMetricValue} ${selectedExp.primaryMetricUnit}`
+                          : '—'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Variables & Procedure */}
+                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#E6E1EE]">
+                  <div className="bg-white p-5 space-y-3">
+                    <h3 className="text-sm font-semibold text-[#2D2A32]">
+                      Experimental Variables ({selectedExp.variables.length})
+                    </h3>
+                    {selectedExp.variables.length > 0 && (
+                      <div className="divide-y divide-[#F2EEF7] text-xs">
+                        {selectedExp.variables.map((v) => (
+                          <div key={v.id} className="py-2 flex items-center justify-between gap-2">
+                            <div>
+                              <span className="font-medium text-[#2D2A32]">{v.name}</span>
+                              <div className="text-[#625C6C]">
+                                {v.role} · <span className="font-mono">{v.rangeOrValue} {v.unit}</span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              aria-label={`Remove variable ${v.name}`}
+                              onClick={() =>
+                                mutateExperiment(selectedExp.id, (ex) => ({
+                                  ...ex,
+                                  variables: ex.variables.filter((item) => item.id !== v.id),
+                                }))
+                              }
+                              className="text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!varName.trim()) return;
+                        mutateExperiment(
+                          selectedExp.id,
+                          (ex) => ({
+                            ...ex,
+                            variables: [
+                              ...ex.variables,
+                              {
+                                id: uid('var'),
+                                name: varName.trim(),
+                                role: varRole,
+                                unit: varUnit.trim(),
+                                rangeOrValue: varRange.trim() || 'Nominal',
+                              },
+                            ],
+                          }),
+                          `Recorded ${varRole.toLowerCase()} variable: ${varName.trim()}.`
+                        );
+                        setVarName('');
+                        setVarUnit('');
+                        setVarRange('');
+                      }}
+                      className="space-y-2 pt-2 border-t border-[#E6E1EE]"
+                    >
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={varName}
+                          onChange={(e) => setVarName(e.target.value)}
+                          placeholder="Variable name"
+                          className="text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2.5 py-1.5"
+                        />
+                        <select
+                          value={varRole}
+                          onChange={(e) => setVarRole(e.target.value as VariableRole)}
+                          className="text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2.5 py-1.5"
+                        >
+                          <option value="Independent">Independent</option>
+                          <option value="Dependent">Dependent</option>
+                          <option value="Control">Control</option>
+                        </select>
+                      </div>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={varRange}
+                          onChange={(e) => setVarRange(e.target.value)}
+                          placeholder="Value or range"
+                          className="flex-1 text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2.5 py-1.5"
+                        />
+                        <input
+                          type="text"
+                          value={varUnit}
+                          onChange={(e) => setVarUnit(e.target.value)}
+                          placeholder="Unit"
+                          className="w-20 text-xs font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2 py-1.5"
+                        />
+                        <button
+                          type="submit"
+                          className="px-3 py-1.5 text-xs font-medium bg-[#5E4B8B] text-white rounded hover:bg-[#4A3973] cursor-pointer"
+                        >
+                          Add
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+
+                  <div className="bg-white p-5 space-y-3">
+                    <h3 className="text-sm font-semibold text-[#2D2A32]">
+                      Experimental Procedure ({selectedExp.procedureSteps.length} steps)
+                    </h3>
+                    <ol className="space-y-2 text-xs text-[#2D2A32]">
+                      {selectedExp.procedureSteps.map((step, idx) => (
+                        <li key={idx} className="flex items-start justify-between gap-2 pb-1.5 border-b border-[#F2EEF7] last:border-0">
+                          <span className="leading-relaxed">
+                            <span className="font-mono text-[#5E4B8B] mr-1.5">{idx + 1}.</span>
+                            {step}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label="Remove step"
+                            onClick={() =>
+                              mutateExperiment(selectedExp.id, (ex) => ({
+                                ...ex,
