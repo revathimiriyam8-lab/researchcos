@@ -808,3 +808,166 @@ export function ExperimentsModule({
                 {/* Experiment History */}
                 <div className="bg-white p-5 space-y-3">
                   <h3 className="text-sm font-semibold text-[#2D2A32]">Experiment History</h3>
+                  <ol className="divide-y divide-[#F2EEF7] text-xs">
+                    {selectedExp.history.map((h) => (
+                      <li key={h.id} className="py-2 flex items-center justify-between gap-3">
+                        <span className="text-[#2D2A32]">{h.summary}</span>
+                        <time className="font-mono text-[11px] text-[#8C8596] whitespace-nowrap shrink-0 tabular-nums">
+                          {formatTimestamp(h.timestamp)}
+                        </time>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </>
+            )}
+          </section>
+        </div>
+      )}
+
+      {/* Create Experiment Modal */}
+      {showCreateModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#2D2A32]/40 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="New Experiment"
+        >
+          <div className="bg-white border border-[#E6E1EE] rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6E1EE]">
+              <h2 className="font-editorial text-xl font-semibold text-[#2D2A32]">
+                New Experiment Protocol
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(false)}
+                className="text-[#8C8596] hover:text-[#2D2A32] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateExperiment} className="mt-4 space-y-4">
+              {formError && (
+                <div className="text-xs text-[#B43B4A] bg-[#FDF2F4] border border-[#F1C9CF] rounded-md px-3 py-2">
+                  {formError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Code</label>
+                  <input
+                    type="text"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    placeholder="EXP-04"
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Experiment Title *</label>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g., Thermal Annealing Effect on Catalyst Selectivity"
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">Linked Project</label>
+                <select
+                  value={projectId}
+                  onChange={(e) => setProjectId(e.target.value)}
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                >
+                  <option value="">None</option>
+                  {workspace.projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.code} — {p.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">Testable Hypothesis *</label>
+                <textarea
+                  rows={2}
+                  value={hypothesis}
+                  onChange={(e) => setHypothesis(e.target.value)}
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Primary Metric</label>
+                  <input
+                    type="text"
+                    value={primaryMetricName}
+                    onChange={(e) => setPrimaryMetricName(e.target.value)}
+                    placeholder="e.g., Recall Gain"
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Unit</label>
+                  <input
+                    type="text"
+                    value={primaryMetricUnit}
+                    onChange={(e) => setPrimaryMetricUnit(e.target.value)}
+                    placeholder="%, °C, ms"
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Baseline Value</label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={baselineValue}
+                    onChange={(e) => setBaselineValue(e.target.value)}
+                    placeholder="0.0"
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">
+                  Procedure Steps (one per line)
+                </label>
+                <textarea
+                  rows={3}
+                  value={procedureText}
+                  onChange={(e) => setProcedureText(e.target.value)}
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E6E1EE]">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  className="px-4 py-2 text-xs font-medium text-[#625C6C] border border-[#E6E1EE] rounded-md cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+                >
+                  Create Experiment
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
