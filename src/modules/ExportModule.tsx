@@ -350,3 +350,121 @@ export function ExportModule({
         </section>
       </div>
 
+      {/* Printable Academic Report View */}
+      {showPrintPreview && (
+        <section className="bg-white p-6 space-y-6">
+          <div className="no-print flex items-center justify-between pb-4 border-b border-[#E6E1EE]">
+            <div>
+              <h3 className="text-sm font-semibold text-[#2D2A32]">Printable Academic Report Preview</h3>
+              <p className="text-xs text-[#625C6C]">
+                Use your browser&rsquo;s print dialog to save as a clean PDF document.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              Print / Save as PDF
+            </button>
+          </div>
+
+          <article className="space-y-6 text-[#2D2A32] w-full">
+            <header className="pb-4 border-b border-[#2D2A32]/20">
+              <div className="font-mono text-xs text-[#5E4B8B]">ResearchOS Scientific Report</div>
+              <h1 className="font-editorial text-3xl font-semibold mt-1">
+                {scope === 'all'
+                  ? 'Comprehensive Research Portfolio Report'
+                  : scopedProjects[0]?.title || 'Project Report'}
+              </h1>
+              <p className="text-xs text-[#625C6C] mt-1 font-mono">
+                Generated {new Date().toLocaleDateString('en-US', { dateStyle: 'long' })} · Citation Style: {citationStyle}
+              </p>
+            </header>
+
+            {scopedProjects.map((proj) => {
+              const pct = computeProjectProgress(proj);
+              const projExps = workspace.experiments.filter((e) => e.projectId === proj.id);
+              const projNotes = workspace.notes.filter((n) => n.projectId === proj.id);
+              const projFindings = Array.from(
+                new Set(
+                  projNotes.flatMap((n) => [
+                    ...n.findings.map((f) => f.text),
+                    ...extractHighlightedFindings(n.content),
+                  ])
+                )
+              );
+
+              return (
+                <div key={proj.id} className="space-y-3 pt-2 print-break-avoid">
+                  <div className="flex items-baseline justify-between gap-4 border-b border-[#E6E1EE] pb-2">
+                    <h2 className="font-editorial text-xl font-semibold">
+                      {proj.code}: {proj.title}
+                    </h2>
+                    <span className="font-mono text-xs text-[#5E4B8B] shrink-0">
+                      {proj.status} · {pct}%
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#625C6C]">
+                    Lead: {proj.lead} ({proj.institution}) · Discipline: {proj.discipline} · Stage: {proj.stage} · Timeline: {proj.startDate} to {proj.targetDate}
+                  </p>
+                  <p className="text-sm leading-relaxed">{proj.description}</p>
+
+                  {proj.objectives.length > 0 && (
+                    <div>
+                      <h3 className="text-xs font-semibold text-[#625C6C] mb-1">Objectives</h3>
+                      <ol className="list-decimal pl-5 text-xs space-y-1">
+                        {proj.objectives.map((o, i) => (
+                          <li key={i}>{o}</li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+
+                  {projExps.length > 0 && (
+                    <div>
+                      <h3 className="text-xs font-semibold text-[#625C6C] mb-1">Experiments</h3>
+                      <ul className="space-y-1.5 text-xs">
+                        {projExps.map((ex) => (
+                          <li key={ex.id}>
+                            <span className="font-mono font-semibold">{ex.code}</span> — {ex.title} ({ex.status})
+                            {ex.summaryResult ? `: ${ex.summaryResult}` : ''}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {projFindings.length > 0 && (
+                    <div>
+                      <h3 className="text-xs font-semibold text-[#625C6C] mb-1">Key Highlighted Findings</h3>
+                      <ul className="list-disc pl-5 text-xs space-y-1">
+                        {projFindings.map((f, i) => (
+                          <li key={i}>{f}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            {scopedRefs.length > 0 && (
+              <div className="pt-4 border-t border-[#E6E1EE] space-y-2 print-break-avoid">
+                <h2 className="font-editorial text-lg font-semibold">References ({citationStyle})</h2>
+                <div className="space-y-2 text-xs leading-relaxed">
+                  {scopedRefs.map((r, i) => (
+                    <p key={r.id} className="pl-6 -indent-6">
+                      {formatCitation(r, citationStyle, i + 1)}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+          </article>
+        </section>
+      )}
+    </div>
+  );
+}
