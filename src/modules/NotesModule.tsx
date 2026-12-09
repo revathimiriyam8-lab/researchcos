@@ -404,3 +404,138 @@ export function NotesModule({
                     aria-label="Bold"
                   >
                     <Bold className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('*', '*', 'italic')}
+                    className="p-1.5 text-[#2D2A32] hover:bg-[#ECE6F6] rounded cursor-pointer"
+                    aria-label="Italic"
+                  >
+                    <Italic className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('`', '`', 'parameter')}
+                    className="p-1.5 text-[#2D2A32] hover:bg-[#ECE6F6] rounded cursor-pointer"
+                    aria-label="Inline code"
+                  >
+                    <Code className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('- ', '', 'Observation item')}
+                    className="p-1.5 text-[#2D2A32] hover:bg-[#ECE6F6] rounded cursor-pointer"
+                    aria-label="Bullet list"
+                  >
+                    <List className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('> ', '', 'Methodological note')}
+                    className="p-1.5 text-[#2D2A32] hover:bg-[#ECE6F6] rounded cursor-pointer"
+                    aria-label="Blockquote"
+                  >
+                    <Quote className="w-3.5 h-3.5" />
+                  </button>
+
+                  <span className="h-4 w-px bg-[#E6E1EE] mx-1" aria-hidden="true" />
+
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('==', '==', 'Important experimental finding')}
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#5E4B8B] hover:bg-[#ECE6F6] rounded cursor-pointer"
+                  >
+                    <Highlighter className="w-3.5 h-3.5" />
+                    Highlight Finding
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowLinkPicker((v) => !v)}
+                    className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#2D2A32] hover:bg-[#ECE6F6] rounded cursor-pointer"
+                  >
+                    <Link2 className="w-3.5 h-3.5" />
+                    Link Note
+                  </button>
+
+                  {showLinkPicker && (
+                    <div className="absolute left-4 top-10 z-20 bg-white border border-[#E6E1EE] rounded-md shadow-sm w-64 p-2 space-y-1">
+                      <div className="text-[11px] font-medium text-[#625C6C] px-2 py-1">
+                        Insert [[Linked Note]]
+                      </div>
+                      {workspace.notes
+                        .filter((n) => n.id !== selectedNote.id)
+                        .map((other) => (
+                          <button
+                            key={other.id}
+                            type="button"
+                            onClick={() => {
+                              insertSnippet('[[', ']]', other.title);
+                              setShowLinkPicker(false);
+                            }}
+                            className="w-full text-left px-2 py-1.5 text-xs text-[#2D2A32] hover:bg-[#F5F2FA] rounded truncate cursor-pointer"
+                          >
+                            {other.title}
+                          </button>
+                        ))}
+                      {workspace.notes.length <= 1 && (
+                        <p className="text-[11px] text-[#8C8596] px-2 py-1">No other notes to link yet.</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Editor & Preview Panes */}
+              <div
+                className={`grid ${
+                  viewMode === 'split' ? 'grid-cols-1 xl:grid-cols-2 divide-y xl:divide-y-0 xl:divide-x divide-[#E6E1EE]' : 'grid-cols-1'
+                }`}
+              >
+                {viewMode !== 'preview' && (
+                  <textarea
+                    ref={editorRef}
+                    aria-label="Markdown research note editor"
+                    value={selectedNote.content}
+                    onChange={(e) =>
+                      mutateNote(selectedNote.id, (n) => ({ ...n, content: e.target.value }))
+                    }
+                    rows={16}
+                    className="w-full p-5 font-mono text-[13px] leading-relaxed text-[#2D2A32] bg-white focus:outline-none resize-y"
+                  />
+                )}
+                {viewMode !== 'edit' && (
+                  <div className="p-5 bg-[#FAF9F7]/50 min-h-[340px] overflow-y-auto">
+                    <MarkdownRenderer
+                      content={selectedNote.content}
+                      onWikiLinkClick={handleWikiNavigate}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Bottom Row: Highlighted Findings + Linked Notes Graph */}
+            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#E6E1EE]">
+              <section className="bg-white p-5 space-y-3">
+                <h3 className="text-sm font-semibold text-[#2D2A32]">
+                  Highlighted Findings ({inlineFindings.length + selectedNote.findings.length})
+                </h3>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!newFindingText.trim()) return;
+                    onUpdateWorkspace(
+                      (prev) => ({
+                        ...prev,
+                        notes: prev.notes.map((n) =>
+                          n.id === selectedNote.id
+                            ? {
+                                ...n,
+                                findings: [
+                                  {
+                                    id: uid('fnd'),
+                                    text: newFindingText.trim(),
+                                    createdAt: new Date().toISOString(),
+                                  },
+                                  ...n.findings,
