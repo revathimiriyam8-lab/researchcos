@@ -417,3 +417,143 @@ export function LandingPage({ workspace, onEnterWorkspace }: LandingPageProps) {
                     onClick={() => onEnterWorkspace('datasets')}
                     className="text-xs font-medium text-[#625C6C] hover:text-[#2D2A32] whitespace-nowrap cursor-pointer"
                   >
+                    Dataset Manager
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          {/* Lower Capabilities Row (3 flush columns) */}
+          <div className="w-full grid grid-cols-1 md:grid-cols-3 bg-[#E6E1EE] gap-px">
+            <div className="bg-white p-6 sm:p-8 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <div className="font-mono text-xs text-[#5E4B8B]">03.</div>
+                <h3 className="text-base font-semibold text-[#2D2A32]">
+                  Linked Markdown Research Notebook
+                </h3>
+                <p className="text-xs text-[#625C6C] leading-relaxed">
+                  Draft structured Markdown notes, flag critical evidence with highlight syntax,
+                  connect related entries with wiki-style backlinks, and autosave locally.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onEnterWorkspace('notes')}
+                className="text-xs font-medium text-[#5E4B8B] hover:underline text-left whitespace-nowrap cursor-pointer"
+              >
+                Open Research Notes →
+              </button>
+            </div>
+
+            <div className="bg-white p-6 sm:p-8 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <div className="font-mono text-xs text-[#5E4B8B]">04.</div>
+                <h3 className="text-base font-semibold text-[#2D2A32]">
+                  Longitudinal Analytics &amp; Timelines
+                </h3>
+                <p className="text-xs text-[#625C6C] leading-relaxed">
+                  Monitor weighted project completion, cross-module activity volume, experiment
+                  baseline deltas, and chronological milestone trajectories.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onEnterWorkspace('analytics')}
+                className="text-xs font-medium text-[#5E4B8B] hover:underline text-left whitespace-nowrap cursor-pointer"
+              >
+                Open Research Analytics →
+              </button>
+            </div>
+
+            <div className="bg-white p-6 sm:p-8 flex flex-col justify-between gap-4">
+              <div className="space-y-2">
+                <div className="font-mono text-xs text-[#5E4B8B]">05.</div>
+                <h3 className="text-base font-semibold text-[#2D2A32]">
+                  Publication &amp; Archive Export Center
+                </h3>
+                <p className="text-xs text-[#625C6C] leading-relaxed">
+                  Compile single-project or full-portfolio Markdown dossiers, printable PDF reports,
+                  BibTeX/RIS packages, and portable local JSON backups.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onEnterWorkspace('export')}
+                className="text-xs font-medium text-[#5E4B8B] hover:underline text-left whitespace-nowrap cursor-pointer"
+              >
+                Open Export Center →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 3: Complete 9-Module Interactive Directory */}
+        <section id="modules" className="w-full bg-white">
+          <div className="px-6 sm:px-10 py-8 bg-[#FAF9F7] border-b border-[#E6E1EE] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2D2A32]">
+                Nine integrated modules
+              </h2>
+              <p className="text-sm text-[#625C6C] mt-1">
+                Select any module to open it directly with your current research records.
+              </p>
+            </div>
+            <span className="font-mono text-xs text-[#8C8596] tabular-nums whitespace-nowrap">
+              Updated {formatShortDate(workspace.updatedAt)}
+            </span>
+          </div>
+
+          <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 bg-[#E6E1EE] gap-px">
+            {MODULE_DIRECTORY.map((mod) => (
+              <button
+                key={mod.id}
+                type="button"
+                onClick={() => onEnterWorkspace(mod.id)}
+                className="bg-white p-6 text-left hover:bg-[#FAF8FD] transition-colors flex flex-col justify-between gap-4 group cursor-pointer"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-xs text-[#5E4B8B]">{mod.num}</span>
+                    <span className="font-mono tabular-nums text-[11px] text-[#8C8596]">
+                      {mod.metricLabel(workspace)}
+                    </span>
+                  </div>
+                  <h3 className="text-base font-semibold text-[#2D2A32] group-hover:text-[#5E4B8B] transition-colors">
+                    {mod.title}
+                  </h3>
+                  <p className="text-xs text-[#625C6C] leading-relaxed">{mod.summary}</p>
+                </div>
+
+                <div className="text-xs font-medium text-[#5E4B8B] flex items-center gap-1 pt-2 border-t border-[#F2EEF7]">
+                  <span>Open module</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Section 4: Workflow & Live Active Studies Preview */}
+        <section
+          id="workflow"
+          className="w-full grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E1EE] bg-white"
+        >
+          {/* Left: Structured Workflow */}
+          <div className="lg:col-span-6 p-6 sm:p-10 space-y-6 bg-[#FAF9F7]">
+            <div>
+              <h2 className="font-editorial text-2xl font-semibold text-[#2D2A32]">
+                Reproducible research workflow
+              </h2>
+              <p className="text-sm text-[#625C6C] mt-1">
+                From initial hypothesis to peer-reviewed manuscript without external cloud lock-in.
+              </p>
+            </div>
+
+            <div className="divide-y divide-[#E6E1EE] border-y border-[#E6E1EE]">
+              {WORKFLOW_STAGES.map((stage) => (
+                <div key={stage.step} className="py-4 flex items-start gap-4">
+                  <span className="font-mono text-xs font-semibold text-[#5E4B8B] pt-0.5 shrink-0">
+                    {stage.step}
+                  </span>
+                  <div>
