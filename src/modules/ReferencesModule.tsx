@@ -380,3 +380,131 @@ export function ReferencesModule({
                       setSelectedIds((prev) =>
                         e.target.checked ? [...prev, ref.id] : prev.filter((id) => id !== ref.id)
                       );
+                    }}
+                    className="mt-1 accent-[#5E4B8B] cursor-pointer"
+                  />
+
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#625C6C]">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-semibold text-[#5E4B8B]">@{ref.citationKey}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="capitalize">{ref.entryType}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">{ref.year}</span>
+                        {ref.doi && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono text-[#8C8596]">{ref.doi}</span>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <select
+                          aria-label={`Project link for ${ref.citationKey}`}
+                          value={ref.projectId || ''}
+                          onChange={(e) =>
+                            onUpdateWorkspace((prev) => ({
+                              ...prev,
+                              references: prev.references.map((item) =>
+                                item.id === ref.id
+                                  ? { ...item, projectId: e.target.value || null }
+                                  : item
+                              ),
+                            }))
+                          }
+                          className="text-[11px] bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2 py-0.5 text-[#2D2A32]"
+                        >
+                          <option value="">Unlinked</option>
+                          {workspace.projects.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.code}
+                            </option>
+                          ))}
+                        </select>
+
+                        <button
+                          type="button"
+                          onClick={() => copyText(formatted, ref.id)}
+                          className="inline-flex items-center gap-1 text-xs text-[#5E4B8B] hover:text-[#382A58] cursor-pointer"
+                        >
+                          {copiedId === ref.id ? (
+                            <Check className="w-3.5 h-3.5 text-[#2E6F52]" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                          {copiedId === ref.id ? 'Copied' : `Copy ${style}`}
+                        </button>
+
+                        <button
+                          type="button"
+                          aria-label={`Delete ${ref.citationKey}`}
+                          onClick={() =>
+                            onUpdateWorkspace(
+                              (prev) => ({
+                                ...prev,
+                                references: prev.references.filter((item) => item.id !== ref.id),
+                              }),
+                              {
+                                module: 'references',
+                                action: 'Deleted reference',
+                                entityTitle: ref.citationKey,
+                              }
+                            )
+                          }
+                          className="text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-sm text-[#2D2A32] leading-relaxed">{formatted}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {showAddModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#2D2A32]/40 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="New Citation"
+        >
+          <div className="bg-white border border-[#E6E1EE] rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E6E1EE]">
+              <h2 className="font-editorial text-xl font-semibold text-[#2D2A32]">Add Reference Entry</h2>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="text-[#8C8596] hover:text-[#2D2A32] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddReference} className="mt-4 space-y-4">
+              {formError && (
+                <div className="text-xs text-[#B43B4A] bg-[#FDF2F4] border border-[#F1C9CF] rounded-md px-3 py-2">
+                  {formError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Entry Type</label>
+                  <select
+                    value={entryType}
+                    onChange={(e) => setEntryType(e.target.value as ReferenceType)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  >
+                    <option value="article">Journal Article</option>
+                    <option value="inproceedings">Conference Paper</option>
+                    <option value="book">Book</option>
+                    <option value="incollection">Book Chapter</option>
+                    <option value="thesis">Thesis / Dissertation</option>
