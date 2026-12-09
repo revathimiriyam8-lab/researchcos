@@ -418,3 +418,143 @@ export function createSeedWorkspace(): WorkspaceData {
         citationKey: 'ngo2024spindles',
         entryType: 'article',
         title: 'Precision Phase-Locking of Fast Sleep Spindles to Slow-Oscillation Up-States Drives Hippocampal-Neocortical Transfer',
+        authors: ['Ngo, H.-V. V.', 'Born, J.', 'Martinetz, T.'],
+        year: 2024,
+        journal: 'Nature Neuroscience',
+        volume: '27',
+        issue: '3',
+        pages: '410-421',
+        publisher: 'Nature Portfolio',
+        doi: '10.1038/s41593-024-01621-9',
+        url: 'https://doi.org/10.1038/s41593-024-01621-9',
+        projectId: 'proj-spindle',
+        paperId: 'pap-1',
+        abstract: 'Closed-loop auditory phase locking enhances spindle coupling and declarative memory consolidation.',
+        tags: ['neuroscience', 'sleep', 'EEG'],
+        addedAt: '2026-03-15T10:00:00.000Z',
+      },
+      {
+        id: 'ref-2',
+        citationKey: 'varela2025cubi',
+        entryType: 'article',
+        title: 'Bimetallic Copper-Bismuth Interfaces Stabilize *CO Dimers Under High-Current Neutral-pH Electroreduction',
+        authors: ['Varela, A. S.', 'Ju, W.', 'Strasser, P.'],
+        year: 2025,
+        journal: 'Nature Catalysis',
+        volume: '8',
+        issue: '2',
+        pages: '84-96',
+        publisher: 'Nature Portfolio',
+        doi: '10.1038/s41929-025-01184-2',
+        url: 'https://doi.org/10.1038/s41929-025-01184-2',
+        projectId: 'proj-catalyst',
+        paperId: 'pap-2',
+        abstract: 'Trace bismuth doping promotes C-C coupling on stepped Cu(100) surfaces.',
+        tags: ['catalysis', 'CO2RR'],
+        addedAt: '2026-05-10T11:30:00.000Z',
+      },
+      {
+        id: 'ref-3',
+        citationKey: 'oke2023canopies',
+        entryType: 'article',
+        title: 'Multi-Strata Urban Tree Canopies Reduce Pedestrian Radiant Heat Load Beyond Leaf Area Index Predictions',
+        authors: ['Oke, T. R.', 'Mills, G.', 'Voogt, J. A.'],
+        year: 2023,
+        journal: 'Urban Climate',
+        volume: '49',
+        issue: '1',
+        pages: '101492',
+        publisher: 'Elsevier',
+        doi: '10.1016/j.uclim.2023.101492',
+        url: 'https://doi.org/10.1016/j.uclim.2023.101492',
+        projectId: 'proj-canopy',
+        paperId: 'pap-3',
+        abstract: 'Multi-strata canopies outperform single-layer plantings in daytime radiant cooling.',
+        tags: ['urban-climate', 'radiometry'],
+        addedAt: '2025-10-05T14:20:00.000Z',
+      },
+      {
+        id: 'ref-4',
+        citationKey: 'tort2022pac',
+        entryType: 'article',
+        title: 'Wavelet-Based Phase-Amplitude Coupling Robustness Under Non-Stationary Cortical Noise',
+        authors: ['Tort, A. B. L.', 'Komorowski, R.', 'Eichenbaum, H.'],
+        year: 2022,
+        journal: 'Journal of Neurophysiology',
+        volume: '128',
+        issue: '4',
+        pages: '1195-1210',
+        publisher: 'American Physiological Society',
+        doi: '10.1152/jn.00106.2022',
+        url: 'https://doi.org/10.1152/jn.00106.2022',
+        projectId: 'proj-spindle',
+        paperId: 'pap-4',
+        abstract: 'Benchmark of phase-amplitude coupling metrics across SNR regimes.',
+        tags: ['methods', 'wavelets'],
+        addedAt: '2026-08-20T09:15:00.000Z',
+      },
+    ],
+    notes: [
+      {
+        id: 'note-1',
+        title: 'Closed-Loop Phase Locking Calibration Findings',
+        projectId: 'proj-spindle',
+        content: `# Phase-Locking Calibration Summary
+
+Across the first 48 overnight sessions, delivering 50 ms pink-noise bursts at **+18° past the slow-oscillation trough** yielded the cleanest spindle envelope alignment.
+
+==Closed-loop up-state stimulation increased overnight word-pair retention by +16.4% (p = 0.003) relative to yoked sham nights.==
+
+## Spectral Notes
+- Centro-parietal electrodes (Cz, Pz, CP1, CP2) exhibited the steepest fast-spindle density increase (13.4–14.8 Hz).
+- Slow spindles (9–11 Hz) showed negligible phase shift.
+- Cross-check artifact thresholds documented in [[EEG Artifact Rejection Protocol]].
+
+> Ensure surrogate block permutation uses N = 500 time shifts per subject before finalizing Table 2.`,
+        tags: ['EEG', 'Spindles', 'Phase-Locking'],
+        findings: [
+          {
+            id: 'fnd-1',
+            text: 'Closed-loop up-state stimulation increased overnight word-pair retention by +16.4% (p = 0.003) relative to yoked sham nights.',
+            createdAt: '2026-12-03T15:00:00.000Z',
+          },
+        ],
+        pinned: true,
+        createdAt: '2026-11-12T10:30:00.000Z',
+        updatedAt: '2026-12-06T17:10:00.000Z',
+      },
+      {
+        id: 'note-2',
+        title: 'EEG Artifact Rejection Protocol',
+        projectId: 'proj-spindle',
+        content: `# Standardized EEG Preprocessing Checklist
+
+1. High-pass filter at 0.3 Hz (zero-phase Butterworth, 4th order).
+2. Remove line noise at 50/60 Hz via ZapLine-plus.
+3. Run Extended Infomax ICA and reject ocular/cardiac components with >0.85 ICLabel confidence.
+
+==Reducing epoch amplitude rejection from 75 µV to 65 µV eliminated 9.2% of frontal noise without reducing spindle count statistical power.==
+
+Linked analysis: [[Closed-Loop Phase Locking Calibration Findings]].`,
+        tags: ['Protocol', 'Preprocessing'],
+        findings: [
+          {
+            id: 'fnd-2',
+            text: 'Reducing epoch amplitude rejection from 75 µV to 65 µV eliminated 9.2% of frontal noise without reducing spindle count statistical power.',
+            createdAt: '2026-11-28T11:20:00.000Z',
+          },
+        ],
+        pinned: false,
+        createdAt: '2026-10-18T14:00:00.000Z',
+        updatedAt: '2026-11-28T11:20:00.000Z',
+      },
+      {
+        id: 'note-3',
+        title: 'Cu-Bi Surface Coverage & Ethylene Selectivity',
+        projectId: 'proj-catalyst',
+        content: `# Operando Raman Observations — Cu-Bi Matrix
+
+Comparing 2%, 5%, 8%, and 12% Bi loadings at -0.85 V vs. RHE in 0.5 M KHCO₃:
+
+==8% surface Bi doping delivered 71.4% C₂⁺ Faradaic efficiency while keeping H₂ evolution below 11.8%.==
+
