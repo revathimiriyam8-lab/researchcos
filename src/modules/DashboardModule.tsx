@@ -327,3 +327,113 @@ export function DashboardModule({ workspace, onNavigate }: DashboardModuleProps)
                 No pending milestones or task deadlines scheduled.
               </p>
             ) : (
+              <div className="divide-y divide-[#E6E1EE]">
+                {upcomingDeadlines.map((item) => {
+                  const isOverdue = item.daysLeft < 0;
+                  const isSoon = item.daysLeft >= 0 && item.daysLeft <= 7;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onNavigate('projects', item.projectId)}
+                      className="w-full text-left px-5 py-3 hover:bg-[#FAF8FD] transition-colors flex items-start justify-between gap-3 cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-[#2D2A32] truncate">{item.title}</div>
+                        <div className="text-xs text-[#625C6C] mt-0.5 flex items-center gap-1.5">
+                          <span className="font-mono text-[#5E4B8B]">{item.projectTitle}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{item.kind}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{formatShortDate(item.dueDate)}</span>
+                        </div>
+                      </div>
+                      <span
+                        className={`font-mono tabular-nums text-xs whitespace-nowrap shrink-0 mt-0.5 ${
+                          isOverdue
+                            ? 'text-[#B43B4A] font-semibold'
+                            : isSoon
+                              ? 'text-[#A6681B] font-medium'
+                              : 'text-[#625C6C]'
+                        }`}
+                      >
+                        {isOverdue
+                          ? `Overdue ${Math.abs(item.daysLeft)}d`
+                          : item.daysLeft === 0
+                            ? 'Due today'
+                            : `In ${item.daysLeft}d`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className="bg-white">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#E6E1EE]">
+              <h2 className="text-base font-semibold text-[#2D2A32]">Recent Documents</h2>
+              <FileText className="w-4 h-4 text-[#8C8596]" />
+            </div>
+            {recentDocuments.length === 0 ? (
+              <p className="px-5 py-6 text-xs text-[#8C8596] text-center">
+                Added papers and research notes will appear here.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#E6E1EE]">
+                {recentDocuments.map((doc) => (
+                  <button
+                    key={doc.id}
+                    type="button"
+                    onClick={() => onNavigate(doc.targetModule, doc.id)}
+                    className="w-full text-left px-5 py-3 hover:bg-[#FAF8FD] transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-[#5E4B8B]">{doc.kind}</span>
+                      <span className="font-mono text-[11px] text-[#8C8596] tabular-nums">
+                        {formatShortDate(doc.updatedAt)}
+                      </span>
+                    </div>
+                    <div className="text-sm font-medium text-[#2D2A32] mt-0.5 line-clamp-1">
+                      {doc.title}
+                    </div>
+                    <div className="text-xs text-[#625C6C] mt-0.5 truncate">{doc.subtitle}</div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="bg-white">
+            <div className="px-5 py-4 border-b border-[#E6E1EE]">
+              <h2 className="text-base font-semibold text-[#2D2A32]">Research Activity Timeline</h2>
+            </div>
+            {workspace.activities.length === 0 ? (
+              <p className="px-5 py-6 text-xs text-[#8C8596] text-center">
+                Workspace edits and experiment logs will be recorded here.
+              </p>
+            ) : (
+              <ol className="divide-y divide-[#E6E1EE]">
+                {workspace.activities.slice(0, 6).map((act) => (
+                  <li key={act.id} className="px-5 py-3 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-xs text-[#625C6C]">
+                        <span className="font-medium text-[#2D2A32]">{act.action}</span>
+                        <span aria-hidden="true"> · </span>
+                        <span className="capitalize text-[#5E4B8B]">{act.module}</span>
+                      </div>
+                      <div className="text-xs text-[#625C6C] mt-0.5 truncate">{act.entityTitle}</div>
+                    </div>
+                    <time className="font-mono text-[11px] text-[#8C8596] whitespace-nowrap shrink-0 tabular-nums">
+                      {formatTimestamp(act.timestamp)}
+                    </time>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
