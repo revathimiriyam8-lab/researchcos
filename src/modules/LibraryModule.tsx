@@ -736,3 +736,187 @@ export function LibraryModule({
                   <option value="">Not linked</option>
                   {workspace.projects.map((p) => (
                     <option key={p.id} value={p.id}>
+                      {p.code} — {p.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {selectedPaper.abstract && (
+              <div>
+                <h3 className="text-xs font-semibold text-[#625C6C] mb-1">Abstract</h3>
+                <p className="text-xs text-[#2D2A32] leading-relaxed">{selectedPaper.abstract}</p>
+              </div>
+            )}
+
+            <div className="text-xs text-[#625C6C] space-y-1">
+              {selectedPaper.doi && (
+                <div>
+                  DOI: <span className="font-mono text-[#2D2A32]">{selectedPaper.doi}</span>
+                </div>
+              )}
+              {selectedPaper.keywords.length > 0 && (
+                <div>Keywords: {selectedPaper.keywords.join(' · ')}</div>
+              )}
+              {selectedPaper.tags.length > 0 && (
+                <div>Tags: {selectedPaper.tags.join(' · ')}</div>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#625C6C] mb-1">Summary Notes</label>
+              <textarea
+                rows={3}
+                value={selectedPaper.notes}
+                onChange={(e) =>
+                  mutatePaper(selectedPaper.id, (p) => ({ ...p, notes: e.target.value }))
+                }
+                placeholder="Synthesize methodological strengths, limitations, or relevance..."
+                className="w-full text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32] focus:outline-none focus:border-[#5E4B8B]"
+              />
+            </div>
+
+            <div className="pt-3 border-t border-[#E6E1EE] space-y-3">
+              <h3 className="text-xs font-semibold text-[#2D2A32]">
+                Annotations ({selectedPaper.annotations.length})
+              </h3>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!annComment.trim()) return;
+                  mutatePaper(
+                    selectedPaper.id,
+                    (p) => ({
+                      ...p,
+                      annotations: [
+                        {
+                          id: uid('ann'),
+                          page: annPage.trim() || 'General',
+                          kind: annKind,
+                          quote: annQuote.trim(),
+                          comment: annComment.trim(),
+                          createdAt: new Date().toISOString(),
+                        },
+                        ...p.annotations,
+                      ],
+                    }),
+                    'Added page annotation'
+                  );
+                  setAnnPage('');
+                  setAnnQuote('');
+                  setAnnComment('');
+                }}
+                className="space-y-2"
+              >
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={annPage}
+                    onChange={(e) => setAnnPage(e.target.value)}
+                    placeholder="Page (e.g., p. 14)"
+                    className="text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-1.5"
+                  />
+                  <select
+                    value={annKind}
+                    onChange={(e) => setAnnKind(e.target.value as AnnotationKind)}
+                    className="text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-1.5"
+                  >
+                    <option value="Finding">Finding</option>
+                    <option value="Method">Method</option>
+                    <option value="Critique">Critique</option>
+                    <option value="Question">Question</option>
+                  </select>
+                </div>
+                <input
+                  type="text"
+                  value={annQuote}
+                  onChange={(e) => setAnnQuote(e.target.value)}
+                  placeholder="Optional quoted excerpt..."
+                  className="w-full text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-1.5"
+                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={annComment}
+                    onChange={(e) => setAnnComment(e.target.value)}
+                    placeholder="Annotation commentary..."
+                    className="flex-1 text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-1.5"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3 py-1.5 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] whitespace-nowrap cursor-pointer"
+                  >
+                    Add
+                  </button>
+                </div>
+              </form>
+
+              {selectedPaper.annotations.length > 0 && (
+                <div className="divide-y divide-[#F2EEF7]">
+                  {selectedPaper.annotations.map((ann) => (
+                    <div key={ann.id} className="py-2.5 space-y-1">
+                      <div className="flex items-center justify-between text-[11px] text-[#625C6C]">
+                        <span>
+                          <span className="font-medium text-[#5E4B8B]">{ann.kind}</span> ·{' '}
+                          <span className="font-mono">{ann.page}</span> · {formatShortDate(ann.createdAt)}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Remove annotation"
+                          onClick={() =>
+                            mutatePaper(selectedPaper.id, (p) => ({
+                              ...p,
+                              annotations: p.annotations.filter((a) => a.id !== ann.id),
+                            }))
+                          }
+                          className="text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                      {ann.quote && (
+                        <p className="text-xs italic text-[#625C6C] bg-[#FAF9F7] px-2.5 py-1.5 rounded">
+                          &ldquo;{ann.quote}&rdquo;
+                        </p>
+                      )}
+                      <p className="text-xs text-[#2D2A32] leading-relaxed">{ann.comment}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </section>
+
+      {showAddModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#2D2A32]/40 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add Paper or Import PDF"
+        >
+          <div className="bg-white border border-[#E6E1EE] rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E6E1EE]">
+              <h2 className="font-editorial text-xl font-semibold text-[#2D2A32]">
+                Add Paper or Import PDF
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddModal(false);
+                  setFormError(null);
+                }}
+                className="text-[#8C8596] hover:text-[#2D2A32] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreatePaper} className="mt-4 space-y-4">
+              {formError && (
+                <div className="text-xs text-[#B43B4A] bg-[#FDF2F4] border border-[#F1C9CF] rounded-md px-3 py-2">
+                  {formError}
+                </div>
