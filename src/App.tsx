@@ -316,3 +316,110 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            {currentMeta.primaryActionLabel && (
+              <button
+                type="button"
+                onClick={handlePrimaryAction}
+                className="px-4 py-1.5 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {currentMeta.primaryActionLabel}
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* Main Viewport — Zero outer left/right margin or max-width cap */}
+        <main className="flex-1 w-full min-w-0">
+          <div className="no-print px-5 py-5 bg-[#FAF9F7] border-b border-[#E6E1EE]">
+            <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2D2A32] text-balance">
+              {currentMeta.title}
+            </h1>
+            <p className="text-sm text-[#625C6C] mt-1">{currentMeta.subtitle}</p>
+          </div>
+
+          {syncError && (
+            <div className="no-print text-xs text-[#A6681B] bg-[#FDF8EE] border-b border-[#EBD8B5] px-5 py-2.5">
+              {syncError}
+            </div>
+          )}
+
+          {isLoading ? (
+            <div className="divide-y divide-[#E6E1EE] bg-white">
+              <div className="h-24 bg-white animate-pulse" />
+              <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-[#E6E1EE]">
+                <div className="h-64 bg-white animate-pulse" />
+                <div className="h-64 bg-white animate-pulse" />
+              </div>
+            </div>
+          ) : (
+            <>
+              {activeModule === 'dashboard' && (
+                <DashboardModule workspace={workspace} onNavigate={navigateTo} />
+              )}
+              {activeModule === 'projects' && (
+                <ProjectsModule
+                  workspace={workspace}
+                  initialProjectId={focusId}
+                  openCreateTrigger={createTriggers.projects}
+                  onUpdateWorkspace={updateWorkspace}
+                  onNavigate={navigateTo}
+                />
+              )}
+              {activeModule === 'library' && (
+                <LibraryModule
+                  workspace={workspace}
+                  initialPaperId={focusId}
+                  openCreateTrigger={createTriggers.library}
+                  onUpdateWorkspace={updateWorkspace}
+                />
+              )}
+              {activeModule === 'references' && (
+                <ReferencesModule
+                  workspace={workspace}
+                  openCreateTrigger={createTriggers.references}
+                  onUpdateWorkspace={updateWorkspace}
+                />
+              )}
+              {activeModule === 'notes' && (
+                <NotesModule
+                  workspace={workspace}
+                  initialNoteId={focusId}
+                  openCreateTrigger={createTriggers.notes}
+                  saveState={saveState}
+                  lastSavedAt={lastSavedAt}
+                  onUpdateWorkspace={updateWorkspace}
+                />
+              )}
+              {activeModule === 'experiments' && (
+                <ExperimentsModule
+                  workspace={workspace}
+                  initialExperimentId={focusId}
+                  openCreateTrigger={createTriggers.experiments}
+                  onUpdateWorkspace={updateWorkspace}
+                />
+              )}
+              {activeModule === 'datasets' && (
+                <DatasetsModule
+                  workspace={workspace}
+                  initialDatasetId={focusId}
+                  openCreateTrigger={createTriggers.datasets}
+                  onUpdateWorkspace={updateWorkspace}
+                />
+              )}
+              {activeModule === 'analytics' && (
+                <AnalyticsModule workspace={workspace} onNavigate={navigateTo} />
+              )}
+              {activeModule === 'export' && (
+                <ExportModule
+                  workspace={workspace}
+                  onReplaceWorkspace={replaceWorkspace}
+                  onResetWorkspace={resetWorkspace}
+                />
+              )}
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
