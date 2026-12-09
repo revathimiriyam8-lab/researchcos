@@ -522,3 +522,134 @@ export function DatasetsModule({
                   <div className="flex items-center gap-2">
                     <select
                       aria-label="Rows per page"
+                      value={pageSize}
+                      onChange={(e) => {
+                        setPageSize(Number(e.target.value));
+                        setPage(1);
+                      }}
+                      className="bg-[#FAF9F7] border border-[#E6E1EE] rounded px-1.5 py-0.5 text-xs"
+                    >
+                      <option value={25}>25 / page</option>
+                      <option value={50}>50 / page</option>
+                      <option value={100}>100 / page</option>
+                    </select>
+                    <button
+                      type="button"
+                      disabled={page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      className="px-2 py-0.5 border border-[#E6E1EE] rounded disabled:opacity-40 cursor-pointer"
+                    >
+                      Prev
+                    </button>
+                    <span className="font-mono tabular-nums">
+                      {Math.min(page, totalPages)}/{totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={page >= totalPages}
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      className="px-2 py-0.5 border border-[#E6E1EE] rounded disabled:opacity-40 cursor-pointer"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="divide-y divide-[#E6E1EE]">
+                {/* Summary Statistics Table */}
+                <div className="bg-white overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-[#FAF9F7] border-b border-[#E6E1EE] text-[#625C6C]">
+                        <th className="py-2.5 px-3 font-semibold">Column</th>
+                        <th className="py-2.5 px-3 font-semibold">Type</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Count</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Missing</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Mean</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Median</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Std Dev</th>
+                        <th className="py-2.5 px-3 font-semibold text-right">Min / Max</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F2EEF7]">
+                      {statsList.map((st) => {
+                        const isFocused = activeStat?.column === st.column;
+                        return (
+                          <tr
+                            key={st.column}
+                            onClick={() => setSelectedStatCol(st.column)}
+                            className={`cursor-pointer transition-colors ${
+                              isFocused ? 'bg-[#F5F2FA]' : 'hover:bg-[#FAF8FD]'
+                            }`}
+                          >
+                            <td className="py-2.5 px-3 font-mono font-semibold text-[#5E4B8B]">
+                              {st.column}
+                            </td>
+                            <td className="py-2.5 px-3 capitalize text-[#625C6C]">{st.type}</td>
+                            <td className="py-2.5 px-3 font-mono tabular-nums text-right">{st.count}</td>
+                            <td className="py-2.5 px-3 font-mono tabular-nums text-right">{st.missing}</td>
+                            <td className="py-2.5 px-3 font-mono tabular-nums text-right">
+                              {st.mean !== undefined ? st.mean.toFixed(2) : '—'}
+                            </td>
+                            <td className="py-2.5 px-3 font-mono tabular-nums text-right">
+                              {st.median !== undefined ? st.median.toFixed(2) : '—'}
+                            </td>
+                            <td className="py-2.5 px-3 font-mono tabular-nums text-right">
+                              {st.stdDev !== undefined ? st.stdDev.toFixed(2) : '—'}
+                            </td>
+                            <td className="py-2.5 px-3 font-mono tabular-nums text-right">
+                              {st.min !== undefined && st.max !== undefined
+                                ? `${st.min.toFixed(2)} / ${st.max.toFixed(2)}`
+                                : `${st.unique} unique`}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Column Distribution Histogram */}
+                {activeStat && distChartConfig && (
+                  <div className="bg-white p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <div>
+                        <h3 className="text-sm font-semibold text-[#2D2A32]">
+                          Distribution: <span className="font-mono text-[#5E4B8B]">{activeStat.column}</span>
+                        </h3>
+                        <p className="text-xs text-[#625C6C]">
+                          {activeStat.type === 'numeric'
+                            ? `Q1: ${activeStat.q1?.toFixed(2)} · Median: ${activeStat.median?.toFixed(2)} · Q3: ${activeStat.q3?.toFixed(2)} · Variance: ${activeStat.variance?.toFixed(2)}`
+                            : `Top categorical values across ${activeStat.unique} distinct labels.`}
+                        </p>
+                      </div>
+                    </div>
+                    <ChartCanvas
+                      config={distChartConfig}
+                      height={220}
+                      ariaLabel={`Distribution chart for column ${activeStat.column}`}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
+      {/* Import CSV / JSON Modal */}
+      {showImportModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#2D2A32]/40 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Import Dataset"
+        >
+          <div className="bg-white border border-[#E6E1EE] rounded-lg w-full max-w-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6E1EE]">
+              <h2 className="font-editorial text-xl font-semibold text-[#2D2A32]">
+                Import CSV or JSON Dataset
+              </h2>
+              <button
+                type="button"
