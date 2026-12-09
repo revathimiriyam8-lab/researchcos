@@ -582,3 +582,197 @@ export function ProjectsModule({
               }}
               className="grid grid-cols-1 md:grid-cols-12 gap-3 pb-4 border-b border-[#E6E1EE]"
             >
+              <input
+                type="text"
+                value={newTaskTitle}
+                onChange={(e) => setNewTaskTitle(e.target.value)}
+                placeholder="Task description..."
+                className="md:col-span-4 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32]"
+                required
+              />
+              <input
+                type="text"
+                value={newTaskAssignee}
+                onChange={(e) => setNewTaskAssignee(e.target.value)}
+                placeholder="Assignee"
+                className="md:col-span-2 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32]"
+              />
+              <select
+                value={newTaskPriority}
+                onChange={(e) => setNewTaskPriority(e.target.value as 'Low' | 'Medium' | 'High')}
+                className="md:col-span-2 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32]"
+              >
+                <option value="High">High Priority</option>
+                <option value="Medium">Medium Priority</option>
+                <option value="Low">Low Priority</option>
+              </select>
+              <input
+                type="date"
+                value={newTaskDue}
+                onChange={(e) => setNewTaskDue(e.target.value)}
+                className="md:col-span-2 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 text-[#2D2A32]"
+                required
+              />
+              <button
+                type="submit"
+                className="md:col-span-2 px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] whitespace-nowrap cursor-pointer"
+              >
+                Add Task
+              </button>
+            </form>
+
+            {selectedProject.tasks.length === 0 ? (
+              <p className="text-xs text-[#8C8596] text-center py-6">No tasks assigned to this project yet.</p>
+            ) : (
+              <div className="divide-y divide-[#E6E1EE]">
+                {selectedProject.tasks.map((task) => (
+                  <div key={task.id} className="py-3 flex items-center justify-between gap-4">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        mutateProject(
+                          selectedProject.id,
+                          (p) => ({
+                            ...p,
+                            tasks: p.tasks.map((t) =>
+                              t.id === task.id ? { ...t, completed: !t.completed } : t
+                            ),
+                          }),
+                          task.completed ? 'Reopened task' : 'Completed task'
+                        )
+                      }
+                      className="flex items-start gap-3 text-left min-w-0 cursor-pointer"
+                    >
+                      {task.completed ? (
+                        <CheckSquare className="w-4 h-4 text-[#2E6F52] shrink-0 mt-0.5" />
+                      ) : (
+                        <Square className="w-4 h-4 text-[#8C8596] shrink-0 mt-0.5" />
+                      )}
+                      <div>
+                        <div
+                          className={`text-sm font-medium ${
+                            task.completed ? 'line-through text-[#8C8596]' : 'text-[#2D2A32]'
+                          }`}
+                        >
+                          {task.title}
+                        </div>
+                        <div className="text-xs text-[#625C6C] mt-0.5">
+                          {task.assignee} ·{' '}
+                          <span
+                            className={
+                              task.priority === 'High'
+                                ? 'text-[#B43B4A] font-medium'
+                                : task.priority === 'Medium'
+                                  ? 'text-[#A6681B]'
+                                  : 'text-[#625C6C]'
+                            }
+                          >
+                            {task.priority} priority
+                          </span>{' '}
+                          · Due {formatShortDate(task.dueDate)}
+                        </div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Delete task"
+                      onClick={() =>
+                        mutateProject(selectedProject.id, (p) => ({
+                          ...p,
+                          tasks: p.tasks.filter((t) => t.id !== task.id),
+                        }))
+                      }
+                      className="text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {workspaceTab === 'assets' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 bg-[#E6E1EE] gap-px">
+            <section className="bg-white p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-[#2D2A32]">
+                  Linked Papers ({linkedPapers.length})
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('library')}
+                  className="text-xs text-[#5E4B8B] hover:underline cursor-pointer"
+                >
+                  Open Library
+                </button>
+              </div>
+              {linkedPapers.length === 0 ? (
+                <p className="text-xs text-[#8C8596]">No papers linked to this project.</p>
+              ) : (
+                <ul className="divide-y divide-[#F2EEF7]">
+                  {linkedPapers.map((p) => (
+                    <li key={p.id} className="py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('library', p.id)}
+                        className="text-left hover:text-[#5E4B8B] cursor-pointer"
+                      >
+                        <div className="text-sm font-medium text-[#2D2A32]">{p.title}</div>
+                        <div className="text-xs text-[#625C6C] mt-0.5">
+                          {p.authors[0]} · {p.year} · {p.readingStatus}
+                        </div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="bg-white p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-[#2D2A32]">
+                  Linked Notes ({linkedNotes.length})
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('notes')}
+                  className="text-xs text-[#5E4B8B] hover:underline cursor-pointer"
+                >
+                  Open Notes
+                </button>
+              </div>
+              {linkedNotes.length === 0 ? (
+                <p className="text-xs text-[#8C8596]">No research notes linked to this project.</p>
+              ) : (
+                <ul className="divide-y divide-[#F2EEF7]">
+                  {linkedNotes.map((n) => (
+                    <li key={n.id} className="py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('notes', n.id)}
+                        className="text-left hover:text-[#5E4B8B] cursor-pointer"
+                      >
+                        <div className="text-sm font-medium text-[#2D2A32]">{n.title}</div>
+                        <div className="text-xs text-[#625C6C] mt-0.5">
+                          Updated {formatShortDate(n.updatedAt)} · {n.findings.length} findings
+                        </div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="bg-white p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-[#2D2A32]">
+                  Linked Experiments ({linkedExperiments.length})
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('experiments')}
+                  className="text-xs text-[#5E4B8B] hover:underline cursor-pointer"
+                >
+                  Open Experiments
