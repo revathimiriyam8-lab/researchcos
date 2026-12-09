@@ -106,3 +106,112 @@ export function AnalyticsModule({ workspace, onNavigate }: AnalyticsModuleProps)
           },
           y: {
             beginAtZero: true,
+            grid: { color: '#EFEBF4' },
+            ticks: {
+              precision: 0,
+              color: '#625C6C',
+              font: { family: '"IBM Plex Mono", monospace', size: 11 },
+            },
+          },
+        },
+      },
+    };
+  }, [workspace]);
+
+  // 3. Experiment Comparison Chart
+  const experimentConfig = useMemo<ChartConfiguration>(() => {
+    const exps = workspace.experiments.filter(
+      (e) => e.primaryMetricValue !== null || e.baselineValue !== null
+    );
+    return {
+      type: 'bar',
+      data: {
+        labels: exps.map((e) => e.code),
+        datasets: [
+          {
+            label: 'Baseline',
+            data: exps.map((e) => e.baselineValue ?? 0),
+            backgroundColor: '#D8CFE8',
+            borderRadius: 4,
+          },
+          {
+            label: 'Observed Primary Metric',
+            data: exps.map((e) => e.primaryMetricValue ?? 0),
+            backgroundColor: '#4A7C6F',
+            borderRadius: 4,
+          },
+        ],
+      },
+      options: {
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#2D2A32', font: { family: '"IBM Plex Mono", monospace', size: 11 } },
+          },
+          y: {
+            grid: { color: '#EFEBF4' },
+            ticks: { color: '#625C6C', font: { family: '"IBM Plex Mono", monospace', size: 11 } },
+          },
+        },
+      },
+    };
+  }, [workspace.experiments]);
+
+  // 4. Timeline Visualization Span Calculations
+  const timelineMeta = useMemo(() => {
+    if (projects.length === 0) return null;
+    const timestamps = projects.flatMap((p) => [
+      new Date(`${p.startDate}T00:00:00`).getTime(),
+      new Date(`${p.targetDate}T00:00:00`).getTime(),
+    ]).filter((t) => Number.isFinite(t));
+
+    if (timestamps.length === 0) return null;
+    const minTs = Math.min(...timestamps);
+    const maxTs = Math.max(...timestamps);
+    const span = Math.max(maxTs - minTs, 1000 * 60 * 60 * 24 * 30);
+
+    const pct = (dateStr: string) => {
+      const ts = new Date(`${dateStr}T00:00:00`).getTime();
+      if (!Number.isFinite(ts)) return 0;
+      return Math.min(100, Math.max(0, ((ts - minTs) / span) * 100));
+    };
+
+    return {
+      minLabel: formatShortDate(new Date(minTs).toISOString()),
+      midLabel: formatShortDate(new Date(minTs + span / 2).toISOString()),
+      maxLabel: formatShortDate(new Date(maxTs).toISOString()),
+      pct,
+    };
+  }, [projects]);
+
+  const totalMilestones = projects.reduce((acc, p) => acc + p.milestones.length, 0);
+  const completedMilestones = projects.reduce(
+    (acc, p) => acc + p.milestones.filter((m) => m.completed).length,
+    0
+  );
+  const totalObservations = workspace.experiments.reduce((acc, e) => acc + e.observations.length, 0);
+  const totalDatasetRows = workspace.datasets.reduce((acc, d) => acc + d.rows.length, 0);
+
+  return (
+    <div className="w-full divide-y divide-[#E6E1EE] bg-white">
+      {/* Filter & Summary Row */}
+      <div className="px-5 py-3.5 bg-[#FAF9F7] flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-1 p-1 bg-[#F5F2FA] border border-[#E6E1EE] rounded-lg">
+          {(['All', 'Active', 'In Review', 'Planning', 'Completed'] as const).map((st) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setStatusFilter(st)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                statusFilter === st ? 'bg-white text-[#2D2A32] shadow-xs' : 'text-[#625C6C] hover:text-[#2D2A32]'
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('export')}
+          className="px-3.5 py-2 text-xs font-medium bg-white border border-[#E6E1EE] text-[#2D2A32] rounded-md hover:border-[#5E4B8B] whitespace-nowrap cursor-pointer"
