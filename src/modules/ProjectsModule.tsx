@@ -971,3 +971,198 @@ export function ProjectsModule({
                       {project.lead} · {openTasks} open tasks · {paperCount} papers · {expCount} exp.
                     </span>
                     <button
+                      type="button"
+                      onClick={() => setSelectedProjectId(project.id)}
+                      className="text-xs font-medium text-[#5E4B8B] hover:text-[#382A58] whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Open Workspace
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {showCreateModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#2D2A32]/40 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create Research Project"
+        >
+          <div className="bg-white border border-[#E6E1EE] rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+            <div className="flex items-center justify-between pb-4 border-b border-[#E6E1EE]">
+              <h2 className="font-editorial text-xl font-semibold text-[#2D2A32]">New Research Project</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setFormError(null);
+                }}
+                className="text-[#8C8596] hover:text-[#2D2A32] cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateProject} className="mt-4 space-y-4">
+              {formError && (
+                <div className="text-xs text-[#B43B4A] bg-[#FDF2F4] border border-[#F1C9CF] rounded-md px-3 py-2">
+                  {formError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="md:col-span-2">
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Project Title *</label>
+                  <input
+                    type="text"
+                    value={formTitle}
+                    onChange={(e) => setFormTitle(e.target.value)}
+                    placeholder="e.g., Cortical Oscillatory Dynamics in Working Memory"
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2 focus:outline-none focus:border-[#5E4B8B]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Project Code</label>
+                  <input
+                    type="text"
+                    value={formCode}
+                    onChange={(e) => setFormCode(e.target.value)}
+                    placeholder="e.g., NS-2026-05"
+                    className="w-full text-sm font-mono bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Discipline</label>
+                  <input
+                    type="text"
+                    value={formDiscipline}
+                    onChange={(e) => setFormDiscipline(e.target.value)}
+                    placeholder="Computational Biology"
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Lead Investigator</label>
+                  <input
+                    type="text"
+                    value={formLead}
+                    onChange={(e) => setFormLead(e.target.value)}
+                    placeholder="Dr. S. Alvarez"
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Institution / Lab</label>
+                  <input
+                    type="text"
+                    value={formInstitution}
+                    onChange={(e) => setFormInstitution(e.target.value)}
+                    placeholder="Department of Bioengineering"
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Research Stage</label>
+                  <select
+                    value={formStage}
+                    onChange={(e) => setFormStage(e.target.value as ProjectStage)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  >
+                    {STAGES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Status</label>
+                  <select
+                    value={formStatus}
+                    onChange={(e) => setFormStatus(e.target.value as ProjectStatus)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  >
+                    {STATUSES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Start Date</label>
+                  <input
+                    type="date"
+                    value={formStartDate}
+                    onChange={(e) => setFormStartDate(e.target.value)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#625C6C] mb-1">Target Date *</label>
+                  <input
+                    type="date"
+                    value={formTargetDate}
+                    onChange={(e) => setFormTargetDate(e.target.value)}
+                    className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  value={formDescription}
+                  onChange={(e) => setFormDescription(e.target.value)}
+                  placeholder="Scope, experimental methodology, and expected scientific contribution..."
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">
+                  Objectives (one per line)
+                </label>
+                <textarea
+                  rows={3}
+                  value={formObjectives}
+                  onChange={(e) => setFormObjectives(e.target.value)}
+                  placeholder="Quantify baseline variance across cohorts&#10;Validate statistical model against independent replication set"
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E6E1EE]">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  className="px-4 py-2 text-xs font-medium text-[#625C6C] border border-[#E6E1EE] rounded-md hover:bg-[#FAF9F7] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+                >
+                  Create Project
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
