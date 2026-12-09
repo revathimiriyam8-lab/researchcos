@@ -84,3 +84,89 @@ export function MarkdownRenderer({ content, onWikiLinkClick }: MarkdownRendererP
             <li key={idx}>{renderInline(item, onWikiLinkClick)}</li>
           ))}
         </ol>
+      );
+    } else {
+      elements.push(
+        <ul key={`ul-${keySuffix}`} className="list-disc pl-5 space-y-1.5 text-[15px] leading-relaxed text-[#2D2A32] my-3">
+          {listBuffer.items.map((item, idx) => (
+            <li key={idx}>{renderInline(item, onWikiLinkClick)}</li>
+          ))}
+        </ul>
+      );
+    }
+    listBuffer = null;
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const line = rawLine.trimEnd();
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      flushList(idx);
+      return;
+    }
+
+    if (/^[-*]\s+/.test(trimmed)) {
+      const itemText = trimmed.replace(/^[-*]\s+/, '');
+      if (!listBuffer || listBuffer.ordered) {
+        flushList(idx);
+        listBuffer = { ordered: false, items: [] };
+      }
+      listBuffer.items.push(itemText);
+      return;
+    }
+
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const itemText = trimmed.replace(/^\d+\.\s+/, '');
+      if (!listBuffer || !listBuffer.ordered) {
+        flushList(idx);
+        listBuffer = { ordered: true, items: [] };
+      }
+      listBuffer.items.push(itemText);
+      return;
+    }
+
+    flushList(idx);
+
+    if (trimmed.startsWith('### ')) {
+      elements.push(
+        <h3 key={`h3-${idx}`} className="text-base font-semibold text-[#2D2A32] mt-5 mb-2">
+          {renderInline(trimmed.slice(4), onWikiLinkClick)}
+        </h3>
+      );
+    } else if (trimmed.startsWith('## ')) {
+      elements.push(
+        <h2 key={`h2-${idx}`} className="text-lg font-semibold text-[#2D2A32] mt-6 mb-2 pb-1.5 border-b border-[#E6E1EE]">
+          {renderInline(trimmed.slice(3), onWikiLinkClick)}
+        </h2>
+      );
+    } else if (trimmed.startsWith('# ')) {
+      elements.push(
+        <h1 key={`h1-${idx}`} className="font-editorial text-2xl font-semibold text-[#2D2A32] mt-2 mb-3">
+          {renderInline(trimmed.slice(2), onWikiLinkClick)}
+        </h1>
+      );
+    } else if (trimmed.startsWith('> ')) {
+      elements.push(
+        <blockquote
+          key={`bq-${idx}`}
+          className="my-3 px-4 py-3 bg-[#F5F2FA] border border-[#E6E1EE] rounded-md text-[14px] text-[#4A3973] italic"
+        >
+          {renderInline(trimmed.slice(2), onWikiLinkClick)}
+        </blockquote>
+      );
+    } else if (/^---+$/.test(trimmed)) {
+      elements.push(<hr key={`hr-${idx}`} className="my-5 border-[#E6E1EE]" />);
+    } else {
+      elements.push(
+        <p key={`p-${idx}`} className="text-[15px] leading-[1.7] text-[#2D2A32] my-2.5">
+          {renderInline(trimmed, onWikiLinkClick)}
+        </p>
+      );
+    }
+  });
+
+  flushList(lines.length);
+
+  return <div className="w-full">{elements}</div>;
+}
