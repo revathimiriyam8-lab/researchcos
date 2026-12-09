@@ -635,3 +635,131 @@ export function ReferencesModule({
                   Save Citation
                 </button>
               </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showImportModal && (
+        <div
+          className="fixed inset-0 z-50 bg-[#2D2A32]/40 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Import BibTeX or RIS"
+        >
+          <div className="bg-white border border-[#E6E1EE] rounded-lg w-full max-w-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6E1EE]">
+              <h2 className="font-editorial text-xl font-semibold text-[#2D2A32]">
+                Import BibTeX or RIS Citations
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowImportModal(false);
+                  setImportError(null);
+                }}
+                className="text-[#8C8596] hover:text-[#2D2A32] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleImportSubmit} className="space-y-4">
+              {importError && (
+                <div className="text-xs text-[#B43B4A] bg-[#FDF2F4] border border-[#F1C9CF] rounded-md px-3 py-2">
+                  {importError}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-1 p-1 bg-[#F5F2FA] border border-[#E6E1EE] rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setImportFormat('bibtex')}
+                    className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                      importFormat === 'bibtex' ? 'bg-white text-[#2D2A32] shadow-xs' : 'text-[#625C6C]'
+                    }`}
+                  >
+                    BibTeX (.bib)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setImportFormat('ris')}
+                    className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                      importFormat === 'ris' ? 'bg-white text-[#2D2A32] shadow-xs' : 'text-[#625C6C]'
+                    }`}
+                  >
+                    RIS (.ris)
+                  </button>
+                </div>
+
+                <label className="px-3 py-1.5 text-xs font-medium bg-[#FAF9F7] border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] cursor-pointer">
+                  Load from file
+                  <input
+                    type="file"
+                    accept=".bib,.ris,.txt"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const txt = await file.text();
+                      setImportText(txt);
+                      if (file.name.toLowerCase().endsWith('.ris')) setImportFormat('ris');
+                      if (file.name.toLowerCase().endsWith('.bib')) setImportFormat('bibtex');
+                    }}
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#625C6C] mb-1">
+                  Link Imported Citations to Project (optional)
+                </label>
+                <select
+                  value={importProjectId}
+                  onChange={(e) => setImportProjectId(e.target.value)}
+                  className="w-full text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-3 py-2"
+                >
+                  <option value="">None</option>
+                  {workspace.projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.code} — {p.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <textarea
+                rows={8}
+                value={importText}
+                onChange={(e) => setImportText(e.target.value)}
+                placeholder={
+                  importFormat === 'bibtex'
+                    ? '@article{smith2026neural,\n  author = {Smith, Jane and Doe, Alex},\n  title = {Spectral Coupling in Cortical Networks},\n  journal = {Journal of Neuroscience},\n  year = {2026},\n  volume = {46},\n  pages = {120-134}\n}'
+                    : 'TY  - JOUR\nTI  - Spectral Coupling in Cortical Networks\nAU  - Smith, Jane\nPY  - 2026\nJO  - Journal of Neuroscience\nER  - '
+                }
+                className="w-full font-mono text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md p-3 focus:outline-none focus:border-[#5E4B8B]"
+              />
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowImportModal(false)}
+                  className="px-4 py-2 text-xs font-medium text-[#625C6C] border border-[#E6E1EE] rounded-md cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+                >
+                  Parse &amp; Import
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
