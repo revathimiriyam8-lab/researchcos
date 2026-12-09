@@ -391,3 +391,134 @@ export function DatasetsModule({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
+                    Export JSON
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Delete dataset"
+                    onClick={() => {
+                      onUpdateWorkspace(
+                        (prev) => ({
+                          ...prev,
+                          datasets: prev.datasets.filter((d) => d.id !== selectedDataset.id),
+                        }),
+                        {
+                          module: 'datasets',
+                          action: 'Deleted dataset',
+                          entityTitle: selectedDataset.name,
+                        }
+                      );
+                      setSelectedId(null);
+                    }}
+                    className="p-1.5 border border-[#E6E1EE] rounded-md text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E6E1EE]">
+                <div className="inline-flex items-center gap-1 p-1 bg-[#F5F2FA] border border-[#E6E1EE] rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('records')}
+                    className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                      activeTab === 'records' ? 'bg-white text-[#2D2A32] shadow-xs' : 'text-[#625C6C]'
+                    }`}
+                  >
+                    Data Preview ({processedRows.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('stats')}
+                    className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                      activeTab === 'stats' ? 'bg-white text-[#2D2A32] shadow-xs' : 'text-[#625C6C]'
+                    }`}
+                  >
+                    Descriptive Statistics
+                  </button>
+                </div>
+
+                {activeTab === 'records' && (
+                  <div className="relative w-64">
+                    <Search className="w-3.5 h-3.5 text-[#8C8596] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={rowSearch}
+                      onChange={(e) => {
+                        setRowSearch(e.target.value);
+                        setPage(1);
+                      }}
+                      placeholder="Filter records..."
+                      className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md focus:outline-none focus:border-[#5E4B8B]"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {activeTab === 'records' ? (
+              <div className="bg-white overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-[#FAF9F7] border-b border-[#E6E1EE] text-[#625C6C]">
+                        <th className="py-2.5 px-3 font-mono font-medium w-10">#</th>
+                        {selectedDataset.columns.map((col) => (
+                          <th key={col} className="py-2.5 px-3 font-mono font-semibold whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (sortCol === col) {
+                                  setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+                                } else {
+                                  setSortCol(col);
+                                  setSortDir('asc');
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 hover:text-[#2D2A32] cursor-pointer"
+                            >
+                              {col}
+                              <ArrowUpDown className="w-3 h-3 text-[#8C8596]" />
+                            </button>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#F2EEF7]">
+                      {pagedRows.map((row, idx) => (
+                        <tr key={idx} className="hover:bg-[#FAF8FD]">
+                          <td className="py-2 px-3 font-mono tabular-nums text-[#8C8596]">
+                            {(Math.min(page, totalPages) - 1) * pageSize + idx + 1}
+                          </td>
+                          {selectedDataset.columns.map((col) => {
+                            const val = row[col];
+                            const isNum = typeof val === 'number';
+                            return (
+                              <td
+                                key={col}
+                                className={`py-2 px-3 whitespace-nowrap ${
+                                  isNum ? 'font-mono tabular-nums text-[#2D2A32]' : 'text-[#2D2A32]'
+                                }`}
+                              >
+                                {val === null || val === undefined ? (
+                                  <span className="text-[#8C8596] italic">null</span>
+                                ) : (
+                                  String(val)
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="px-4 py-3 border-t border-[#E6E1EE] flex items-center justify-between text-xs text-[#625C6C]">
+                  <span className="font-mono tabular-nums">
+                    Rows {pagedRows.length} of {processedRows.length}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <select
+                      aria-label="Rows per page"
