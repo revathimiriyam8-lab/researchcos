@@ -776,3 +776,198 @@ export function ProjectsModule({
                   className="text-xs text-[#5E4B8B] hover:underline cursor-pointer"
                 >
                   Open Experiments
+                </button>
+              </div>
+              {linkedExperiments.length === 0 ? (
+                <p className="text-xs text-[#8C8596]">No experiments linked to this project.</p>
+              ) : (
+                <ul className="divide-y divide-[#F2EEF7]">
+                  {linkedExperiments.map((ex) => (
+                    <li key={ex.id} className="py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('experiments', ex.id)}
+                        className="text-left hover:text-[#5E4B8B] cursor-pointer"
+                      >
+                        <div className="text-sm font-medium text-[#2D2A32]">
+                          <span className="font-mono text-xs text-[#5E4B8B] mr-1.5">{ex.code}</span>
+                          {ex.title}
+                        </div>
+                        <div className="text-xs text-[#625C6C] mt-0.5">
+                          {ex.status} · {ex.observations.length} observations
+                        </div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="bg-white p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-[#2D2A32]">
+                  Linked Datasets ({linkedDatasets.length})
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('datasets')}
+                  className="text-xs text-[#5E4B8B] hover:underline cursor-pointer"
+                >
+                  Open Datasets
+                </button>
+              </div>
+              {linkedDatasets.length === 0 ? (
+                <p className="text-xs text-[#8C8596]">No datasets linked to this project.</p>
+              ) : (
+                <ul className="divide-y divide-[#F2EEF7]">
+                  {linkedDatasets.map((ds) => (
+                    <li key={ds.id} className="py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('datasets', ds.id)}
+                        className="text-left hover:text-[#5E4B8B] cursor-pointer"
+                      >
+                        <div className="text-sm font-medium text-[#2D2A32] font-mono">{ds.name}</div>
+                        <div className="text-xs text-[#625C6C] mt-0.5">
+                          {ds.rows.length} rows · {ds.columns.length} columns
+                        </div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full bg-white">
+      <div className="px-5 py-3.5 bg-white border-b border-[#E6E1EE] flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-[#8C8596] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search projects by title, code, discipline, or lead..."
+            className="w-full pl-9 pr-3 py-2 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md text-[#2D2A32] focus:outline-none focus:border-[#5E4B8B]"
+          />
+        </div>
+
+        <div className="flex items-center gap-3 overflow-x-auto">
+          <div className="inline-flex items-center gap-1 p-1 bg-[#F5F2FA] border border-[#E6E1EE] rounded-lg">
+            {(['All', ...STATUSES] as const).map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setStatusFilter(st)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  statusFilter === st
+                    ? 'bg-white text-[#2D2A32] shadow-xs'
+                    : 'text-[#625C6C] hover:text-[#2D2A32]'
+                }`}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            New Project
+          </button>
+        </div>
+      </div>
+
+      {filteredProjects.length === 0 ? (
+        <div className="bg-white border-b border-[#E6E1EE] p-10 text-center">
+          <p className="text-sm font-medium text-[#2D2A32]">No matching research projects</p>
+          <p className="text-xs text-[#625C6C] mt-1 mb-4">
+            Try adjusting your search or filter, or initialize a new research project.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('');
+              setStatusFilter('All');
+              setShowCreateModal(true);
+            }}
+            className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+          >
+            Create Project
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 bg-[#E6E1EE] gap-px border-b border-[#E6E1EE]">
+          {filteredProjects.map((project) => {
+            const pct = computeProjectProgress(project);
+            const openTasks = project.tasks.filter((t) => !t.completed).length;
+            const paperCount = workspace.papers.filter((p) => p.projectId === project.id).length;
+            const expCount = workspace.experiments.filter((e) => e.projectId === project.id).length;
+
+            return (
+              <article
+                key={project.id}
+                className="bg-white p-5 hover:bg-[#FAF8FD] transition-colors flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#625C6C]">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono font-medium text-[#5E4B8B]">{project.code}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="truncate">{project.discipline}</span>
+                    </div>
+                    <span
+                      className={`font-medium whitespace-nowrap shrink-0 ${
+                        project.status === 'Completed'
+                          ? 'text-[#2E6F52]'
+                          : project.status === 'In Review'
+                            ? 'text-[#A6681B]'
+                            : 'text-[#5E4B8B]'
+                      }`}
+                    >
+                      {project.status}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProjectId(project.id)}
+                    className="text-left mt-2 block group cursor-pointer"
+                  >
+                    <h3 className="text-base font-semibold text-[#2D2A32] group-hover:text-[#5E4B8B] transition-colors">
+                      {project.title}
+                    </h3>
+                  </button>
+                  <p className="text-xs text-[#625C6C] leading-relaxed mt-1.5 line-clamp-2">
+                    {project.description}
+                  </p>
+                </div>
+
+                <div className="space-y-3 pt-3 border-t border-[#F2EEF7]">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-[#625C6C]">{project.stage}</span>
+                    <div className="flex-1 h-1.5 bg-[#ECE6F6] rounded-full overflow-hidden">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${pct}%`,
+                          backgroundColor: pct === 100 ? '#4A7C6F' : '#5E4B8B',
+                        }}
+                      />
+                    </div>
+                    <span className="font-mono tabular-nums text-xs font-medium text-[#2D2A32]">{pct}%</span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#8C8596]">
+                    <span>
+                      {project.lead} · {openTasks} open tasks · {paperCount} papers · {expCount} exp.
+                    </span>
+                    <button
