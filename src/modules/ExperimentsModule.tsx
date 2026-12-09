@@ -322,3 +322,165 @@ export function ExperimentsModule({
                 ariaLabel="Grouped bar chart comparing experiment baseline and observed metrics"
               />
             ) : (
+              <p className="text-xs text-[#8C8596] py-8 text-center">
+                Select at least one experiment above to plot comparison metrics.
+              </p>
+            )}
+          </section>
+
+          {comparedExperiments.length > 0 && (
+            <section className="bg-white overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#E6E1EE] bg-[#FAF9F7] text-[#625C6C]">
+                    <th className="py-3 px-4 font-semibold">Code</th>
+                    <th className="py-3 px-4 font-semibold">Experiment</th>
+                    <th className="py-3 px-4 font-semibold">Status</th>
+                    <th className="py-3 px-4 font-semibold">Primary Metric</th>
+                    <th className="py-3 px-4 font-semibold text-right">Baseline</th>
+                    <th className="py-3 px-4 font-semibold text-right">Observed</th>
+                    <th className="py-3 px-4 font-semibold text-right">Trials</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E6E1EE]">
+                  {comparedExperiments.map((exp) => (
+                    <tr key={exp.id} className="hover:bg-[#FAF8FD]">
+                      <td className="py-3 px-4 font-mono font-medium text-[#5E4B8B]">{exp.code}</td>
+                      <td className="py-3 px-4 font-medium text-[#2D2A32]">{exp.title}</td>
+                      <td className="py-3 px-4 text-[#625C6C]">{exp.status}</td>
+                      <td className="py-3 px-4 text-[#625C6C]">
+                        {exp.primaryMetricName} ({exp.primaryMetricUnit})
+                      </td>
+                      <td className="py-3 px-4 font-mono tabular-nums text-right text-[#625C6C]">
+                        {exp.baselineValue !== null ? exp.baselineValue : '—'}
+                      </td>
+                      <td className="py-3 px-4 font-mono tabular-nums text-right font-semibold text-[#2D2A32]">
+                        {exp.primaryMetricValue !== null ? exp.primaryMetricValue : '—'}
+                      </td>
+                      <td className="py-3 px-4 font-mono tabular-nums text-right text-[#625C6C]">
+                        {exp.observations.length}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 w-full divide-y lg:divide-y-0 lg:divide-x divide-[#E6E1EE] items-stretch min-h-[calc(100vh-205px)]">
+          {/* Left Experiment List */}
+          <aside className="lg:col-span-4 bg-white divide-y divide-[#E6E1EE]">
+            {filteredExperiments.length === 0 ? (
+              <div className="p-8 text-center">
+                <p className="text-sm font-medium text-[#2D2A32]">No experiments recorded</p>
+                <p className="text-xs text-[#625C6C] mt-1 mb-4">
+                  Define hypotheses, variables, procedures, and experimental observations.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(true)}
+                  className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+                >
+                  Create Experiment
+                </button>
+              </div>
+            ) : (
+              filteredExperiments.map((exp) => {
+                const isSelected = exp.id === selectedExp?.id;
+                return (
+                  <button
+                    key={exp.id}
+                    type="button"
+                    onClick={() => setSelectedExpId(exp.id)}
+                    className={`w-full text-left p-4 transition-colors cursor-pointer ${
+                      isSelected ? 'bg-[#F5F2FA]' : 'hover:bg-[#FAF8FD]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-semibold text-[#5E4B8B]">{exp.code}</span>
+                      <span
+                        className={`font-medium ${
+                          exp.status === 'Completed'
+                            ? 'text-[#2E6F52]'
+                            : exp.status === 'Running'
+                              ? 'text-[#A6681B]'
+                              : 'text-[#625C6C]'
+                        }`}
+                      >
+                        {exp.status}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-semibold text-[#2D2A32] mt-1">{exp.title}</h3>
+                    <div className="mt-1.5 text-xs text-[#8C8596] font-mono tabular-nums">
+                      {exp.primaryMetricValue !== null
+                        ? `${exp.primaryMetricName}: ${exp.primaryMetricValue} ${exp.primaryMetricUnit}`
+                        : 'No primary measurement yet'}{' '}
+                      · {exp.observations.length} run{exp.observations.length === 1 ? '' : 's'}
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </aside>
+
+          {/* Right Experiment Detail Workspace */}
+          <section className="lg:col-span-8 divide-y divide-[#E6E1EE] bg-white">
+            {!selectedExp ? (
+              <div className="bg-white p-12 text-center text-xs text-[#8C8596]">
+                Select an experiment protocol from the list to inspect hypotheses, variables, and trial logs.
+              </div>
+            ) : (
+              <>
+                {/* Header & Hypothesis */}
+                <div className="bg-white p-5 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 text-xs text-[#625C6C]">
+                        <span className="font-mono font-semibold text-[#5E4B8B]">{selectedExp.code}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>Updated {formatShortDate(selectedExp.updatedAt)}</span>
+                      </div>
+                      <h2 className="font-editorial text-xl font-semibold text-[#2D2A32] mt-1">
+                        {selectedExp.title}
+                      </h2>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <select
+                        aria-label="Experiment status"
+                        value={selectedExp.status}
+                        onChange={(e) =>
+                          mutateExperiment(
+                            selectedExp.id,
+                            (ex) => ({ ...ex, status: e.target.value as ExperimentStatus }),
+                            `Changed status to ${e.target.value}.`,
+                            `Set experiment status to ${e.target.value}`
+                          )
+                        }
+                        className="text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-1.5"
+                      >
+                        {EXP_STATUSES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        aria-label="Delete experiment"
+                        onClick={() => {
+                          onUpdateWorkspace(
+                            (prev) => ({
+                              ...prev,
+                              experiments: prev.experiments.filter((e) => e.id !== selectedExp.id),
+                            }),
+                            {
+                              module: 'experiments',
+                              action: 'Deleted experiment',
+                              entityTitle: selectedExp.title,
+                            }
+                          );
+                          setSelectedExpId(null);
+                        }}
+                        className="p-1.5 border border-[#E6E1EE] rounded-md text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
+                      >
