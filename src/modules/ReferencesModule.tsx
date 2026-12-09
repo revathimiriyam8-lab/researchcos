@@ -253,3 +253,130 @@ export function ReferencesModule({
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowImportModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] text-[#2D2A32] rounded-md hover:border-[#5E4B8B] whitespace-nowrap cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            Import BibTeX / RIS
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadTextFile('researchos-references.bib', exportToBibTeX(bibTargets))}
+            disabled={bibTargets.length === 0}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] text-[#2D2A32] rounded-md hover:border-[#5E4B8B] disabled:opacity-40 whitespace-nowrap cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            .bib
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadTextFile('researchos-references.ris', exportToRIS(bibTargets))}
+            disabled={bibTargets.length === 0}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] text-[#2D2A32] rounded-md hover:border-[#5E4B8B] disabled:opacity-40 whitespace-nowrap cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            .ris
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowBibPreview((v) => !v)}
+            className="px-3 py-2 text-xs font-medium bg-[#ECE6F6] text-[#382A58] rounded-md hover:bg-[#DED5EE] whitespace-nowrap cursor-pointer"
+          >
+            {showBibPreview ? 'Hide Bibliography' : `Generate Bibliography (${bibTargets.length})`}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] whitespace-nowrap cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            New Citation
+          </button>
+        </div>
+      </div>
+
+      {showBibPreview && (
+        <section className="bg-[#FAF9F7] p-5 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-[#2D2A32]">
+                Formatted Bibliography ({style} · {bibTargets.length} entries)
+              </h2>
+              <p className="text-xs text-[#625C6C]">
+                {selectedIds.length > 0
+                  ? 'Generated from checked entries.'
+                  : 'Generated from all visible references.'}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => copyText(bibliographyText, 'full-bib')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] cursor-pointer"
+              >
+                {copiedId === 'full-bib' ? <Check className="w-3.5 h-3.5 text-[#2E6F52]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedId === 'full-bib' ? 'Copied' : 'Copy All'}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  downloadTextFile(`bibliography-${style.toLowerCase()}.txt`, bibliographyText)
+                }
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download .txt
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-[#FAF9F7] border border-[#E6E1EE] rounded-md p-4 space-y-3 text-sm leading-relaxed text-[#2D2A32]">
+            {bibTargets.length === 0 ? (
+              <p className="text-xs text-[#8C8596]">No references available to format.</p>
+            ) : (
+              bibTargets.map((ref, idx) => (
+                <p key={ref.id} className="pl-6 -indent-6">
+                  {formatCitation(ref, style, idx + 1)}
+                </p>
+              ))
+            )}
+          </div>
+        </section>
+      )}
+
+      <section className="bg-white overflow-hidden">
+        {filteredRefs.length === 0 ? (
+          <div className="p-10 text-center">
+            <p className="text-sm font-medium text-[#2D2A32]">No references found</p>
+            <p className="text-xs text-[#625C6C] mt-1 mb-4">
+              Add citations manually, import BibTeX/RIS files, or send papers directly from your Library.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowImportModal(true)}
+              className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+            >
+              Import BibTeX or RIS
+            </button>
+          </div>
+        ) : (
+          <div className="divide-y divide-[#E6E1EE]">
+            {filteredRefs.map((ref, idx) => {
+              const formatted = formatCitation(ref, style, idx + 1);
+              const checked = selectedIds.includes(ref.id);
+              return (
+                <div
+                  key={ref.id}
+                  className="p-4 hover:bg-[#FAF8FD] transition-colors flex items-start gap-3"
+                >
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${ref.citationKey}`}
+                    checked={checked}
+                    onChange={(e) => {
+                      setSelectedIds((prev) =>
+                        e.target.checked ? [...prev, ref.id] : prev.filter((id) => id !== ref.id)
+                      );
