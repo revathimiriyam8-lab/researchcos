@@ -268,3 +268,139 @@ export function NotesModule({
           </div>
         ) : (
           <>
+            <div className="bg-white overflow-hidden">
+              {/* Note Header */}
+              <div className="px-5 py-4 border-b border-[#E6E1EE] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <input
+                    type="text"
+                    aria-label="Note title"
+                    value={selectedNote.title}
+                    onChange={(e) =>
+                      mutateNote(selectedNote.id, (n) => ({ ...n, title: e.target.value }))
+                    }
+                    className="flex-1 min-w-[200px] font-editorial text-xl font-semibold text-[#2D2A32] bg-transparent focus:outline-none"
+                  />
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[11px] text-[#8C8596] whitespace-nowrap">
+                      {saveState === 'saving'
+                        ? 'Autosaving...'
+                        : lastSavedAt
+                          ? `Saved ${formatTimestamp(lastSavedAt)}`
+                          : 'Autosave active'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        mutateNote(selectedNote.id, (n) => ({ ...n, pinned: !n.pinned }))
+                      }
+                      className={`p-1.5 rounded-md border border-[#E6E1EE] cursor-pointer ${
+                        selectedNote.pinned
+                          ? 'bg-[#ECE6F6] text-[#5E4B8B]'
+                          : 'bg-white text-[#625C6C] hover:text-[#2D2A32]'
+                      }`}
+                      aria-label={selectedNote.pinned ? 'Unpin note' : 'Pin note'}
+                    >
+                      <Pin className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onUpdateWorkspace(
+                          (prev) => ({
+                            ...prev,
+                            notes: prev.notes.filter((n) => n.id !== selectedNote.id),
+                          }),
+                          { module: 'notes', action: 'Deleted note', entityTitle: selectedNote.title }
+                        );
+                        setSelectedNoteId(null);
+                      }}
+                      className="p-1.5 rounded-md border border-[#E6E1EE] text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
+                      aria-label="Delete note"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label="Assign note to project"
+                      value={selectedNote.projectId || ''}
+                      onChange={(e) =>
+                        mutateNote(selectedNote.id, (n) => ({
+                          ...n,
+                          projectId: e.target.value || null,
+                        }))
+                      }
+                      className="bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-1 text-xs text-[#2D2A32]"
+                    >
+                      <option value="">General Note (No Project)</option>
+                      {workspace.projects.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.code} — {p.title}
+                        </option>
+                      ))}
+                    </select>
+
+                    <span className="text-[#8C8596]">
+                      Tags: {selectedNote.tags.length > 0 ? selectedNote.tags.join(' · ') : 'None'}
+                    </span>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const clean = tagInput.trim();
+                        if (!clean || selectedNote.tags.includes(clean)) return;
+                        mutateNote(selectedNote.id, (n) => ({ ...n, tags: [...n.tags, clean] }));
+                        setTagInput('');
+                      }}
+                      className="inline-flex items-center gap-1"
+                    >
+                      <input
+                        type="text"
+                        value={tagInput}
+                        onChange={(e) => setTagInput(e.target.value)}
+                        placeholder="+ tag"
+                        className="w-24 text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded px-2 py-0.5 focus:outline-none focus:border-[#5E4B8B]"
+                      />
+                    </form>
+                  </div>
+
+                  <div className="inline-flex items-center gap-1 p-0.5 bg-[#F5F2FA] border border-[#E6E1EE] rounded-md">
+                    {(['edit', 'split', 'preview'] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => setViewMode(mode)}
+                        className={`px-2.5 py-1 text-xs font-medium rounded capitalize cursor-pointer ${
+                          viewMode === mode
+                            ? 'bg-white text-[#2D2A32] shadow-xs'
+                            : 'text-[#625C6C] hover:text-[#2D2A32]'
+                        }`}
+                      >
+                        {mode}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Formatting Toolbar */}
+              {viewMode !== 'preview' && (
+                <div className="px-4 py-2 bg-[#FAF9F7] border-b border-[#E6E1EE] flex flex-wrap items-center gap-1 relative">
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('## ', '', 'Section Heading')}
+                    className="px-2 py-1 text-xs font-medium text-[#2D2A32] hover:bg-[#ECE6F6] rounded cursor-pointer"
+                  >
+                    H2
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => insertSnippet('**', '**', 'bold emphasis')}
+                    className="p-1.5 text-[#2D2A32] hover:bg-[#ECE6F6] rounded cursor-pointer"
+                    aria-label="Bold"
+                  >
+                    <Bold className="w-3.5 h-3.5" />
