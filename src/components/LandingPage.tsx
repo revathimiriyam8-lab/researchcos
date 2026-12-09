@@ -137,3 +137,143 @@ export function LandingPage({ workspace, onEnterWorkspace }: LandingPageProps) {
           ResearchOS
         </a>
 
+        <nav
+          aria-label="Primary landing navigation"
+          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#625C6C]"
+        >
+          <a
+            href="#capabilities"
+            className="hover:text-[#2D2A32] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Capabilities
+          </a>
+          <a
+            href="#modules"
+            className="hover:text-[#2D2A32] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Modules
+          </a>
+          <a
+            href="#workflow"
+            className="hover:text-[#2D2A32] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Workflow
+          </a>
+          <a
+            href="#workspace-preview"
+            className="hover:text-[#2D2A32] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            Active Studies
+          </a>
+        </nav>
+
+        <div className="flex items-center shrink-0">
+          <button
+            type="button"
+            onClick={() => onEnterWorkspace('dashboard')}
+            className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Open Workspace
+          </button>
+        </div>
+      </header>
+
+      <main id="top" className="flex-1 w-full divide-y divide-[#E6E1EE]">
+        {/* Section 1: Full-Bleed Asymmetric Split Hero */}
+        <section className="w-full grid grid-cols-1 lg:grid-cols-12 items-stretch divide-y lg:divide-y-0 lg:divide-x divide-[#E6E1EE] bg-[#FAF9F7]">
+          <div className="lg:col-span-6 px-6 sm:px-10 lg:px-14 py-12 lg:py-16 flex flex-col justify-between gap-10">
+            <div className="space-y-6">
+              <p className="text-xs font-medium text-[#5E4B8B]">
+                Academic Research Management &amp; Scientific Productivity Platform
+              </p>
+              <h1 className="font-editorial text-[clamp(2.25rem,3.9vw,3.6rem)] font-semibold leading-[1.08] tracking-tight text-[#2D2A32] text-balance">
+                A unified workspace for structured scientific inquiry.
+              </h1>
+              <p className="text-[15px] sm:text-base text-[#625C6C] leading-relaxed">
+                Manage research projects, read and annotate PDF literature, format APA, MLA,
+                Chicago, and IEEE bibliographies, log controlled experiments, analyze CSV and JSON
+                datasets, and compile publication-ready reports with local JSON persistence.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace('dashboard')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Open Research Workspace
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace('projects')}
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium text-[#2D2A32] hover:text-[#5E4B8B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Inspect Active Projects
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-6 border-t border-[#E6E1EE] flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#625C6C]">
+              <span>9 integrated research modules</span>
+              <span aria-hidden="true">·</span>
+              <span>Local JSON &amp; browser storage</span>
+              <span aria-hidden="true">·</span>
+              <span>BibTeX, RIS, CSV &amp; printable PDF export</span>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 relative min-h-[340px] lg:min-h-[540px] bg-[#ECE6F6] overflow-hidden">
+            {!failedImages.hero ? (
+              <img
+                src={HERO_IMAGE}
+                alt="Sunlit university research library and scientific workbench with open academic journals and stone study table"
+                referrerPolicy="no-referrer"
+                onError={() => markFailed('hero')}
+                className="w-full h-full object-cover block"
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center p-10 bg-gradient-to-br from-[#F5F2FA] to-[#E6DFEF] text-[#5E4B8B]">
+                <BookOpen className="w-10 h-10 mb-3" />
+                <span className="font-editorial text-xl text-[#2D2A32]">
+                  ResearchOS Academic Workbench
+                </span>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Live Workspace Metrics Strip — Full-Width 4-Column Row */}
+        <section
+          aria-label="Workspace overview metrics"
+          className="w-full grid grid-cols-2 lg:grid-cols-4 bg-white divide-y lg:divide-y-0 divide-x divide-[#E6E1EE]"
+        >
+          <button
+            type="button"
+            onClick={() => onEnterWorkspace('projects')}
+            className="px-6 py-5 text-left hover:bg-[#FAF8FD] transition-colors cursor-pointer"
+          >
+            <div className="text-xs text-[#625C6C]">Active Research Studies</div>
+            <div className="font-mono tabular-nums text-2xl sm:text-3xl font-semibold text-[#2D2A32] mt-1">
+              {activeProjectsCount}
+              <span className="text-sm font-normal text-[#8C8596] ml-1.5">
+                / {workspace.projects.length} total
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onEnterWorkspace('library')}
+            className="px-6 py-5 text-left hover:bg-[#FAF8FD] transition-colors cursor-pointer"
+          >
+            <div className="text-xs text-[#625C6C]">Indexed Papers &amp; Citations</div>
+            <div className="font-mono tabular-nums text-2xl sm:text-3xl font-semibold text-[#2D2A32] mt-1">
+              {workspace.papers.length + workspace.references.length}
+              <span className="text-sm font-normal text-[#8C8596] ml-1.5">records</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onEnterWorkspace('experiments')}
