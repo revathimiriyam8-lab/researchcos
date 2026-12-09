@@ -260,3 +260,134 @@ export function DatasetsModule({
 
     onUpdateWorkspace(
       (prev) => ({ ...prev, datasets: [dataset, ...prev.datasets] }),
+      {
+        module: 'datasets',
+        action: `Imported ${importFormat.toUpperCase()} dataset`,
+        entityTitle: dataset.name,
+        projectId: dataset.projectId,
+      }
+    );
+
+    setSelectedId(dataset.id);
+    setShowImportModal(false);
+    setImportName('');
+    setImportDescription('');
+    setImportRaw('');
+    setImportError(null);
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 w-full divide-y lg:divide-y-0 lg:divide-x divide-[#E6E1EE] bg-white min-h-[calc(100vh-145px)] items-stretch">
+      {/* Left Dataset Selector */}
+      <aside className="lg:col-span-3 bg-white overflow-hidden">
+        <div className="p-4 border-b border-[#E6E1EE] flex items-center justify-between">
+          <h2 className="text-xs font-semibold text-[#625C6C]">Datasets ({workspace.datasets.length})</h2>
+          <button
+            type="button"
+            onClick={() => setShowImportModal(true)}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#5E4B8B] hover:text-[#382A58] cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Import
+          </button>
+        </div>
+
+        {workspace.datasets.length === 0 ? (
+          <div className="p-6 text-center">
+            <p className="text-xs text-[#625C6C] mb-3">No datasets imported yet.</p>
+            <button
+              type="button"
+              onClick={() => setShowImportModal(true)}
+              className="px-3 py-1.5 text-xs font-medium bg-[#5E4B8B] text-white rounded-md cursor-pointer"
+            >
+              Import CSV / JSON
+            </button>
+          </div>
+        ) : (
+          <div className="divide-y divide-[#E6E1EE]">
+            {workspace.datasets.map((ds) => {
+              const active = ds.id === selectedDataset?.id;
+              return (
+                <button
+                  key={ds.id}
+                  type="button"
+                  onClick={() => setSelectedId(ds.id)}
+                  className={`w-full text-left p-3.5 transition-colors cursor-pointer ${
+                    active ? 'bg-[#F5F2FA]' : 'hover:bg-[#FAF8FD]'
+                  }`}
+                >
+                  <div className="font-mono text-xs font-semibold text-[#2D2A32] truncate">{ds.name}</div>
+                  <div className="mt-1 text-[11px] text-[#625C6C] font-mono tabular-nums">
+                    {ds.rows.length} rows · {ds.columns.length} cols · {ds.sourceFormat.toUpperCase()}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </aside>
+
+      {/* Right Dataset Explorer & Statistics */}
+      <section className="lg:col-span-9 divide-y divide-[#E6E1EE] bg-white">
+        {!selectedDataset ? (
+          <div className="bg-white p-12 text-center">
+            <p className="text-sm font-medium text-[#2D2A32]">Select or import a dataset</p>
+            <p className="text-xs text-[#625C6C] mt-1 mb-4">
+              Import CSV or JSON tables to preview records, sort columns, compute descriptive statistics, and export subsets.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowImportModal(true)}
+              className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+            >
+              Import CSV / JSON
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Dataset Header */}
+            <div className="bg-white p-5 space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-xs text-[#625C6C] font-mono tabular-nums">
+                    <span>{selectedDataset.sourceFormat.toUpperCase()}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{selectedDataset.rows.length} records</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{selectedDataset.columns.length} columns</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Updated {formatShortDate(selectedDataset.updatedAt)}</span>
+                  </div>
+                  <h2 className="font-mono text-lg font-semibold text-[#2D2A32] mt-1">
+                    {selectedDataset.name}
+                  </h2>
+                  <p className="text-xs text-[#625C6C] mt-1">{selectedDataset.description}</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadTextFile(
+                        selectedDataset.name.replace(/\.(csv|json)$/i, '') + '_processed.csv',
+                        exportToCSV(selectedDataset.columns, processedRows),
+                        'text/csv;charset=utf-8'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Export CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadTextFile(
+                        selectedDataset.name.replace(/\.(csv|json)$/i, '') + '_processed.json',
+                        JSON.stringify(processedRows, null, 2),
+                        'application/json;charset=utf-8'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
