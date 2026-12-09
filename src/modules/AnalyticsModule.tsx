@@ -324,3 +324,112 @@ export function AnalyticsModule({ workspace, onNavigate }: AnalyticsModuleProps)
                   return (
                     <div key={proj.id} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('projects', proj.id)}
+                          className="font-medium text-[#2D2A32] hover:text-[#5E4B8B] truncate text-left cursor-pointer"
+                        >
+                          <span className="font-mono text-[#5E4B8B] mr-1.5">{proj.code}</span>
+                          {proj.title}
+                        </button>
+                        <span className="font-mono tabular-nums text-[11px] text-[#625C6C] whitespace-nowrap ml-2">
+                          {pctDone}%
+                        </span>
+                      </div>
+                      <div className="relative h-6 bg-[#FAF9F7] border border-[#EFEBF4] rounded">
+                        <div
+                          className="absolute top-1 bottom-1 bg-[#ECE6F6] border border-[#C5B8DF] rounded-sm overflow-hidden"
+                          style={{ left: `${left}%`, width: `${width}%` }}
+                        >
+                          <div
+                            className="h-full"
+                            style={{
+                              width: `${pctDone}%`,
+                              backgroundColor: pctDone === 100 ? '#4A7C6F' : '#5E4B8B',
+                            }}
+                          />
+                        </div>
+                        {proj.milestones.map((ms) => {
+                          const pos = timelineMeta.pct(ms.dueDate);
+                          return (
+                            <span
+                              key={ms.id}
+                              title={`${ms.title} (${ms.dueDate}) — ${ms.completed ? 'Completed' : 'Pending'}`}
+                              style={{ left: `${pos}%` }}
+                              className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 border ${
+                                ms.completed
+                                  ? 'bg-[#2E6F52] border-white'
+                                  : 'bg-white border-[#5E4B8B]'
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Progress Report Table */}
+      <section className="bg-white overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E6E1EE]">
+          <h2 className="text-base font-semibold text-[#2D2A32]">Project Progress Report Matrix</h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-[#FAF9F7] border-b border-[#E6E1EE] text-[#625C6C]">
+                <th className="py-3 px-4 font-semibold">Project</th>
+                <th className="py-3 px-4 font-semibold">Stage</th>
+                <th className="py-3 px-4 font-semibold">Status</th>
+                <th className="py-3 px-4 font-semibold text-right">Progress</th>
+                <th className="py-3 px-4 font-semibold text-right">Milestones</th>
+                <th className="py-3 px-4 font-semibold text-right">Open Tasks</th>
+                <th className="py-3 px-4 font-semibold text-right">Papers</th>
+                <th className="py-3 px-4 font-semibold text-right">Experiments</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E6E1EE]">
+              {projects.map((p) => {
+                const pct = computeProjectProgress(p);
+                const msDone = p.milestones.filter((m) => m.completed).length;
+                const openTasks = p.tasks.filter((t) => !t.completed).length;
+                const papers = workspace.papers.filter((item) => item.projectId === p.id).length;
+                const exps = workspace.experiments.filter((item) => item.projectId === p.id).length;
+                return (
+                  <tr key={p.id} className="hover:bg-[#FAF8FD]">
+                    <td className="py-3 px-4">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('projects', p.id)}
+                        className="text-left hover:text-[#5E4B8B] font-medium text-[#2D2A32] cursor-pointer"
+                      >
+                        <span className="font-mono text-[#5E4B8B] mr-1.5">{p.code}</span>
+                        {p.title}
+                      </button>
+                    </td>
+                    <td className="py-3 px-4 text-[#625C6C]">{p.stage}</td>
+                    <td className="py-3 px-4 text-[#625C6C]">{p.status}</td>
+                    <td className="py-3 px-4 font-mono tabular-nums text-right font-semibold text-[#2D2A32]">
+                      {pct}%
+                    </td>
+                    <td className="py-3 px-4 font-mono tabular-nums text-right text-[#625C6C]">
+                      {msDone}/{p.milestones.length}
+                    </td>
+                    <td className="py-3 px-4 font-mono tabular-nums text-right text-[#625C6C]">{openTasks}</td>
+                    <td className="py-3 px-4 font-mono tabular-nums text-right text-[#625C6C]">{papers}</td>
+                    <td className="py-3 px-4 font-mono tabular-nums text-right text-[#625C6C]">{exps}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
