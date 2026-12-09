@@ -233,3 +233,120 @@ export function ExportModule({
         {/* 3. Research Notes & Experiment Data */}
         <section className="bg-white p-5 flex flex-col justify-between gap-4">
           <div>
+            <h3 className="text-sm font-semibold text-[#2D2A32]">Notes, Experiments &amp; Datasets</h3>
+            <p className="text-xs text-[#625C6C] mt-1 leading-relaxed">
+              Export Markdown notebooks, structured experiment protocols/results, and tabular datasets for external archival or peer-review deposits.
+            </p>
+            <div className="mt-2 font-mono text-[11px] text-[#8C8596] tabular-nums">
+              {scopedNotes.length} notes · {scopedExperiments.length} experiments · {scopedDatasets.length} datasets
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#F2EEF7]">
+            <button
+              type="button"
+              disabled={scopedNotes.length === 0}
+              onClick={() => {
+                const md = scopedNotes
+                  .map((n) => `# ${n.title}\nUpdated: ${n.updatedAt}\n\n${n.content}`)
+                  .join('\n\n---\n\n');
+                downloadTextFile(`research-notes-${scopeSlug}.md`, md, 'text/markdown;charset=utf-8');
+                notify('Exported Markdown research notes bundle.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] disabled:opacity-40 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Notes (.md)
+            </button>
+            <button
+              type="button"
+              disabled={scopedExperiments.length === 0}
+              onClick={() => {
+                downloadTextFile(
+                  `experiments-${scopeSlug}.json`,
+                  JSON.stringify(scopedExperiments, null, 2),
+                  'application/json;charset=utf-8'
+                );
+                notify('Exported experiments JSON.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] disabled:opacity-40 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Experiments (.json)
+            </button>
+            {scopedDatasets.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const first = scopedDatasets[0];
+                  downloadTextFile(
+                    first.name.replace(/\.(csv|json)$/i, '') + '.csv',
+                    exportToCSV(first.columns, first.rows),
+                    'text/csv;charset=utf-8'
+                  );
+                  notify(`Exported ${first.name} as CSV.`);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Primary Dataset (.csv)
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* 4. Local JSON Storage Backup & Restore */}
+        <section className="bg-white p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-semibold text-[#2D2A32]">Local JSON Workspace Archive</h3>
+            <p className="text-xs text-[#625C6C] mt-1 leading-relaxed">
+              ResearchOS persists all records to local JSON files and browser storage without a database. Download a full snapshot or restore from a previous JSON archive.
+            </p>
+            <div className="mt-2 font-mono text-[11px] text-[#8C8596] tabular-nums">
+              Last updated {formatShortDate(workspace.updatedAt)}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#F2EEF7]">
+            <button
+              type="button"
+              onClick={() => {
+                downloadTextFile(
+                  `researchos-backup-${new Date().toISOString().slice(0, 10)}.json`,
+                  JSON.stringify(workspace, null, 2),
+                  'application/json;charset=utf-8'
+                );
+                notify('Downloaded complete local JSON workspace backup.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Full Backup (.json)
+            </button>
+
+            <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-[#E6E1EE] rounded-md hover:border-[#5E4B8B] cursor-pointer">
+              <Upload className="w-3.5 h-3.5" />
+              Restore JSON
+              <input
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={(e) => handleRestoreBackup(e.target.files?.[0] || null)}
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={async () => {
+                await onResetWorkspace('seed');
+                notify('Restored sample academic dataset.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#625C6C] border border-[#E6E1EE] rounded-md hover:text-[#2D2A32] cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Sample Data
+            </button>
+          </div>
+        </section>
+      </div>
+
