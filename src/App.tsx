@@ -104,3 +104,109 @@ const MODULE_META: Record<
     title: 'Dataset Manager',
     subtitle: 'CSV and JSON exploration, descriptive statistics, and processed data export.',
     primaryActionLabel: 'Import Dataset',
+  },
+  analytics: {
+    title: 'Research Analytics',
+    subtitle: 'Completion trajectories, activity analysis, experiment comparisons, and timelines.',
+  },
+  export: {
+    title: 'Export Center',
+    subtitle: 'Project reports, printable PDF layouts, bibliographies, and local JSON archives.',
+  },
+};
+
+export default function App() {
+  const {
+    workspace,
+    isLoading,
+    saveState,
+    lastSavedAt,
+    syncError,
+    updateWorkspace,
+    replaceWorkspace,
+    resetWorkspace,
+  } = useWorkspace();
+
+  const [showLanding, setShowLanding] = useState(true);
+  const [activeModule, setActiveModule] = useState<ModuleId>('dashboard');
+  const [focusId, setFocusId] = useState<string | undefined>(undefined);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [createTriggers, setCreateTriggers] = useState<Partial<Record<ModuleId, number>>>({});
+
+  const navigateTo = (module: ModuleId, targetFocusId?: string) => {
+    setShowLanding(false);
+    setActiveModule(module);
+    setFocusId(targetFocusId);
+    setMobileNavOpen(false);
+  };
+
+  const enterWorkspaceFromLanding = (module: ModuleId = 'dashboard', targetFocusId?: string) => {
+    setActiveModule(module);
+    setFocusId(targetFocusId);
+    setShowLanding(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handlePrimaryAction = () => {
+    if (activeModule === 'dashboard') {
+      setActiveModule('projects');
+      setFocusId(undefined);
+      setCreateTriggers((prev) => ({ ...prev, projects: (prev.projects || 0) + 1 }));
+      return;
+    }
+    setCreateTriggers((prev) => ({ ...prev, [activeModule]: (prev[activeModule] || 0) + 1 }));
+  };
+
+  const countFor = (id: ModuleId): number | null => {
+    switch (id) {
+      case 'projects':
+        return workspace.projects.length;
+      case 'library':
+        return workspace.papers.length;
+      case 'references':
+        return workspace.references.length;
+      case 'notes':
+        return workspace.notes.length;
+      case 'experiments':
+        return workspace.experiments.length;
+      case 'datasets':
+        return workspace.datasets.length;
+      default:
+        return null;
+    }
+  };
+
+  const currentMeta = MODULE_META[activeModule];
+
+  const sidebarContent = (
+    <div className="flex flex-col h-full">
+      <div className="px-5 py-5 border-b border-[#E6E1EE] flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => {
+            setShowLanding(true);
+            setMobileNavOpen(false);
+          }}
+          className="font-editorial text-xl font-semibold tracking-tight text-[#2D2A32] whitespace-nowrap cursor-pointer"
+        >
+          ResearchOS
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(false)}
+          className="lg:hidden p-1 text-[#625C6C] hover:text-[#2D2A32] cursor-pointer"
+          aria-label="Close navigation"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Primary modules">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label}>
+            <div className="px-2.5 mb-1.5 text-[11px] font-medium text-[#8C8596]">
+              {group.label}
+            </div>
+            <ul className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
