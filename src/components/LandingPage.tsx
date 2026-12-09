@@ -557,3 +557,143 @@ export function LandingPage({ workspace, onEnterWorkspace }: LandingPageProps) {
                     {stage.step}
                   </span>
                   <div>
+                    <h3 className="text-sm font-semibold text-[#2D2A32]">{stage.title}</h3>
+                    <p className="text-xs text-[#625C6C] mt-1 leading-relaxed">{stage.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right: Live Active Projects Snapshot */}
+          <div id="workspace-preview" className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between gap-6 bg-white">
+            <div className="space-y-5">
+              <div className="flex items-baseline justify-between gap-4">
+                <div>
+                  <h2 className="font-editorial text-2xl font-semibold text-[#2D2A32]">
+                    Active studies in your workspace
+                  </h2>
+                  <p className="text-sm text-[#625C6C] mt-1">
+                    Resume directly inside any project workspace.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onEnterWorkspace('projects')}
+                  className="text-xs font-medium text-[#5E4B8B] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  All projects →
+                </button>
+              </div>
+
+              <div className="divide-y divide-[#E6E1EE] border-y border-[#E6E1EE]">
+                {workspace.projects.slice(0, 4).map((project) => {
+                  const pct = computeProjectProgress(project);
+                  return (
+                    <button
+                      key={project.id}
+                      type="button"
+                      onClick={() => onEnterWorkspace('projects', project.id)}
+                      className="w-full py-4 text-left hover:bg-[#FAF8FD] transition-colors flex items-center justify-between gap-4 px-2 -mx-2 rounded cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs text-[#625C6C] flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono text-[#5E4B8B]">{project.code}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{project.discipline}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{project.stage}</span>
+                        </div>
+                        <div className="text-sm font-semibold text-[#2D2A32] mt-0.5 truncate">
+                          {project.title}
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div className="font-mono tabular-nums text-sm font-semibold text-[#2D2A32]">
+                          {pct}%
+                        </div>
+                        <div className="text-[11px] text-[#8C8596]">{project.status}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+              <span className="text-xs text-[#625C6C]">
+                All workspace changes persist automatically to local JSON storage.
+              </span>
+              <button
+                type="button"
+                onClick={() => onEnterWorkspace('dashboard')}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Enter Dashboard
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Quiet Full-Bleed Footer */}
+      <footer className="w-full bg-[#F5F2FA] border-t border-[#E6E1EE] px-6 sm:px-10 py-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1">
+            <div className="font-editorial text-lg font-semibold text-[#2D2A32]">ResearchOS</div>
+            <p className="text-xs text-[#625C6C]">
+              Local-first research management for scientific teams and independent scholars.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#625C6C]">
+            <button
+              type="button"
+              onClick={() => onEnterWorkspace('dashboard')}
+              className="hover:text-[#2D2A32] whitespace-nowrap cursor-pointer"
+            >
+              Dashboard
+            </button>
+            <button
+              type="button"
+              onClick={() => onEnterWorkspace('projects')}
+              className="hover:text-[#2D2A32] whitespace-nowrap cursor-pointer"
+            >
+              Projects
+            </button>
+            <button
+              type="button"
+              onClick={() => onEnterWorkspace('library')}
+              className="hover:text-[#2D2A32] whitespace-nowrap cursor-pointer"
+            >
+              Library
+            </button>
+            <button
+              type="button"
+              onClick={() => onEnterWorkspace('experiments')}
+              className="hover:text-[#2D2A32] whitespace-nowrap cursor-pointer"
+            >
+              Experiments
+            </button>
+            <button
+              type="button"
+              onClick={() => onEnterWorkspace('datasets')}
+              className="hover:text-[#2D2A32] whitespace-nowrap cursor-pointer"
+            >
+              Datasets
+            </button>
+            <button
+              type="button"
+              onClick={() => onEnterWorkspace('export')}
+              className="hover:text-[#2D2A32] whitespace-nowrap cursor-pointer"
+            >
+              Export Center
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
