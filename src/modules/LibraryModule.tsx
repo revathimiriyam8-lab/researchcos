@@ -551,3 +551,188 @@ export function LibraryModule({
                     )}
                     {paper.annotations.length > 0 && (
                       <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">
+                          {paper.annotations.length} note{paper.annotations.length === 1 ? '' : 's'}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="px-4 py-3 border-t border-[#E6E1EE] flex items-center justify-between text-xs text-[#625C6C]">
+          <span className="font-mono tabular-nums">
+            Showing {pagedPapers.length} of {filteredPapers.length}
+          </span>
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="Documents per page"
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPage(1);
+              }}
+              className="bg-[#FAF9F7] border border-[#E6E1EE] rounded px-1.5 py-0.5 text-xs"
+            >
+              <option value={25}>25 / page</option>
+              <option value={50}>50 / page</option>
+              <option value={100}>100 / page</option>
+            </select>
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="px-2 py-0.5 border border-[#E6E1EE] rounded disabled:opacity-40 cursor-pointer"
+            >
+              Prev
+            </button>
+            <span className="font-mono tabular-nums">
+              {Math.min(page, totalPages)}/{totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="px-2 py-0.5 border border-[#E6E1EE] rounded disabled:opacity-40 cursor-pointer"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="lg:col-span-4 bg-white p-5 space-y-5">
+        {!selectedPaper ? (
+          <p className="text-xs text-[#8C8596] text-center py-12">
+            Select a document from the library to inspect metadata, reading notes, and annotations.
+          </p>
+        ) : (
+          <>
+            <div className="space-y-2 pb-4 border-b border-[#E6E1EE]">
+              <div className="flex items-center justify-between gap-2 text-xs text-[#625C6C]">
+                <span className="font-mono">{selectedPaper.year} · {selectedPaper.venue || 'Unassigned Venue'}</span>
+                <button
+                  type="button"
+                  aria-label="Delete paper"
+                  onClick={() => {
+                    onUpdateWorkspace(
+                      (prev) => ({ ...prev, papers: prev.papers.filter((p) => p.id !== selectedPaper.id) }),
+                      { module: 'library', action: 'Removed paper', entityTitle: selectedPaper.title }
+                    );
+                    setSelectedPaperId(null);
+                  }}
+                  className="text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <h2 className="text-base font-semibold text-[#2D2A32] leading-snug">{selectedPaper.title}</h2>
+              <p className="text-xs text-[#625C6C]">{selectedPaper.authors.join('; ')}</p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => handleSendToReferences(selectedPaper)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#5E4B8B] hover:text-[#382A58] cursor-pointer"
+                >
+                  <BookMarked className="w-3.5 h-3.5" />
+                  Send to References
+                </button>
+                {safePaperUrl && (
+                  <a
+                    href={safePaperUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-[#625C6C] hover:text-[#2D2A32]"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Source URL
+                  </a>
+                )}
+                {selectedPaper.pdfFileId && (
+                  <button
+                    type="button"
+                    onClick={() => setShowPdfViewer((v) => !v)}
+                    className="text-xs font-medium text-[#2E6F52] hover:underline cursor-pointer"
+                  >
+                    {showPdfViewer ? 'Hide PDF Preview' : `Preview PDF (${formatBytes(selectedPaper.pdfSizeBytes)})`}
+                  </button>
+                )}
+              </div>
+
+              {refNotice && (
+                <div className="text-xs text-[#2E6F52] bg-[#F1F8F4] border border-[#CBE4D6] rounded-md px-3 py-1.5 mt-2">
+                  {refNotice}
+                </div>
+              )}
+            </div>
+
+            {showPdfViewer && selectedPaper.pdfFileId && (
+              <div className="border border-[#E6E1EE] rounded-md overflow-hidden">
+                <iframe
+                  title={`PDF preview: ${selectedPaper.title}`}
+                  src={`/api/uploads/${selectedPaper.pdfFileId}`}
+                  className="w-full h-80 bg-[#FAF9F7]"
+                />
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="block text-[#625C6C] mb-1">Reading Status</label>
+                <select
+                  value={selectedPaper.readingStatus}
+                  onChange={(e) =>
+                    mutatePaper(selectedPaper.id, (p) => ({
+                      ...p,
+                      readingStatus: e.target.value as ReadingStatus,
+                    }))
+                  }
+                  className="w-full bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-1.5 text-[#2D2A32]"
+                >
+                  {READING_STATUSES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[#625C6C] mb-1">Collection</label>
+                <select
+                  value={selectedPaper.collectionId || ''}
+                  onChange={(e) =>
+                    mutatePaper(selectedPaper.id, (p) => ({
+                      ...p,
+                      collectionId: e.target.value || null,
+                    }))
+                  }
+                  className="w-full bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-1.5 text-[#2D2A32]"
+                >
+                  <option value="">Unfiled</option>
+                  {workspace.collections.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="col-span-2">
+                <label className="block text-[#625C6C] mb-1">Linked Project</label>
+                <select
+                  value={selectedPaper.projectId || ''}
+                  onChange={(e) =>
+                    mutatePaper(selectedPaper.id, (p) => ({
+                      ...p,
+                      projectId: e.target.value || null,
+                    }))
+                  }
+                  className="w-full bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-1.5 text-[#2D2A32]"
+                >
+                  <option value="">Not linked</option>
+                  {workspace.projects.map((p) => (
+                    <option key={p.id} value={p.id}>
