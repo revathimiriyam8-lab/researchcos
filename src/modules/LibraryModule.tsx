@@ -367,3 +367,187 @@ export function LibraryModule({
               setPage(1);
             }}
             className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md transition-colors cursor-pointer ${
+              selectedCollectionId === 'all'
+                ? 'bg-[#ECE6F6] text-[#2D2A32] font-semibold'
+                : 'text-[#625C6C] hover:bg-[#FAF8FD]'
+            }`}
+          >
+            <span>All Documents</span>
+            <span className="font-mono tabular-nums">{workspace.papers.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCollectionId('unfiled');
+              setPage(1);
+            }}
+            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md transition-colors cursor-pointer ${
+              selectedCollectionId === 'unfiled'
+                ? 'bg-[#ECE6F6] text-[#2D2A32] font-semibold'
+                : 'text-[#625C6C] hover:bg-[#FAF8FD]'
+            }`}
+          >
+            <span>Unfiled</span>
+            <span className="font-mono tabular-nums">
+              {workspace.papers.filter((p) => !p.collectionId).length}
+            </span>
+          </button>
+
+          <div className="pt-2 border-t border-[#F2EEF7] space-y-1">
+            {workspace.collections.map((col) => {
+              const count = workspace.papers.filter((p) => p.collectionId === col.id).length;
+              return (
+                <div key={col.id} className="group flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCollectionId(col.id);
+                      setPage(1);
+                    }}
+                    className={`flex-1 min-w-0 flex items-center justify-between px-2.5 py-2 rounded-md transition-colors cursor-pointer ${
+                      selectedCollectionId === col.id
+                        ? 'bg-[#ECE6F6] text-[#2D2A32] font-semibold'
+                        : 'text-[#625C6C] hover:bg-[#FAF8FD]'
+                    }`}
+                  >
+                    <span className="truncate">{col.name}</span>
+                    <span className="font-mono tabular-nums ml-2">{count}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${col.name}`}
+                    onClick={() => {
+                      onUpdateWorkspace((prev) => ({
+                        ...prev,
+                        collections: prev.collections.filter((c) => c.id !== col.id),
+                        papers: prev.papers.map((p) =>
+                          p.collectionId === col.id ? { ...p, collectionId: null } : p
+                        ),
+                      }));
+                      if (selectedCollectionId === col.id) setSelectedCollectionId('all');
+                    }}
+                    className="opacity-0 group-hover:opacity-100 p-1 text-[#8C8596] hover:text-[#B43B4A] cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </nav>
+
+        <div className="pt-3 border-t border-[#E6E1EE] space-y-2.5">
+          <label className="block text-xs font-medium text-[#625C6C]">Filter by Project</label>
+          <select
+            value={projectFilter}
+            onChange={(e) => {
+              setProjectFilter(e.target.value);
+              setPage(1);
+            }}
+            className="w-full text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-2 text-[#2D2A32]"
+          >
+            <option value="all">All Projects</option>
+            {workspace.projects.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code} — {p.title}
+              </option>
+            ))}
+          </select>
+
+          <label className="block text-xs font-medium text-[#625C6C]">Reading Status</label>
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as 'All' | ReadingStatus);
+              setPage(1);
+            }}
+            className="w-full text-xs bg-[#FAF9F7] border border-[#E6E1EE] rounded-md px-2.5 py-2 text-[#2D2A32]"
+          >
+            <option value="All">All Statuses</option>
+            {READING_STATUSES.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+        </div>
+      </aside>
+
+      <section className="lg:col-span-5 bg-white flex flex-col">
+        <div className="p-4 border-b border-[#E6E1EE] flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#8C8596] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search titles, authors, keywords..."
+              className="w-full pl-9 pr-3 py-1.5 text-sm bg-[#FAF9F7] border border-[#E6E1EE] rounded-md focus:outline-none focus:border-[#5E4B8B]"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add / PDF
+          </button>
+        </div>
+
+        {pagedPapers.length === 0 ? (
+          <div className="p-8 text-center">
+            <p className="text-sm font-medium text-[#2D2A32]">No papers in this view</p>
+            <p className="text-xs text-[#625C6C] mt-1 mb-4">
+              Import a PDF document or enter bibliographic metadata to build your library.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowAddModal(true)}
+              className="px-4 py-2 text-xs font-medium bg-[#5E4B8B] text-white rounded-md hover:bg-[#4A3973] cursor-pointer"
+            >
+              Add Research Paper
+            </button>
+          </div>
+        ) : (
+          <div className="divide-y divide-[#E6E1EE]">
+            {pagedPapers.map((paper) => {
+              const isSelected = paper.id === selectedPaper?.id;
+              return (
+                <button
+                  key={paper.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedPaperId(paper.id);
+                    setShowPdfViewer(false);
+                  }}
+                  className={`w-full text-left px-4 py-3.5 transition-colors cursor-pointer ${
+                    isSelected ? 'bg-[#F5F2FA]' : 'hover:bg-[#FAF8FD]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#625C6C]">
+                    <span className="truncate">
+                      {paper.authors.slice(0, 2).join(', ')}
+                      {paper.authors.length > 2 ? ' et al.' : ''} ·{' '}
+                      <span className="font-mono tabular-nums">{paper.year}</span>
+                    </span>
+                    <span className="text-[#5E4B8B] font-medium whitespace-nowrap shrink-0">
+                      {paper.readingStatus}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-semibold text-[#2D2A32] mt-1 leading-snug line-clamp-2">
+                    {paper.title}
+                  </h3>
+                  <div className="mt-1.5 text-xs text-[#8C8596] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span>{paper.venue || 'Manuscript'}</span>
+                    {paper.pdfFileId && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono text-[#5E4B8B]">PDF attached</span>
+                      </>
+                    )}
+                    {paper.annotations.length > 0 && (
+                      <>
