@@ -277,3 +277,143 @@ export function LandingPage({ workspace, onEnterWorkspace }: LandingPageProps) {
           <button
             type="button"
             onClick={() => onEnterWorkspace('experiments')}
+            className="px-6 py-5 text-left hover:bg-[#FAF8FD] transition-colors cursor-pointer"
+          >
+            <div className="text-xs text-[#625C6C]">Controlled Experiments</div>
+            <div className="font-mono tabular-nums text-2xl sm:text-3xl font-semibold text-[#2D2A32] mt-1">
+              {workspace.experiments.length}
+              <span className="text-sm font-normal text-[#8C8596] ml-1.5">
+                · {totalTrials} trials
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onEnterWorkspace('datasets')}
+            className="px-6 py-5 text-left hover:bg-[#FAF8FD] transition-colors cursor-pointer"
+          >
+            <div className="text-xs text-[#625C6C]">Analyzed Dataset Rows</div>
+            <div className="font-mono tabular-nums text-2xl sm:text-3xl font-semibold text-[#2D2A32] mt-1">
+              {totalDatasetRows.toLocaleString()}
+              <span className="text-sm font-normal text-[#8C8596] ml-1.5">
+                across {workspace.datasets.length} sets
+              </span>
+            </div>
+          </button>
+        </section>
+
+        {/* Section 2: Asymmetric Bento Capabilities Grid */}
+        <section id="capabilities" className="w-full bg-white">
+          <div className="px-6 sm:px-10 py-8 bg-[#FAF9F7] border-b border-[#E6E1EE] flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#2D2A32] text-balance">
+                Built for the complete research lifecycle
+              </h2>
+              <p className="text-sm text-[#625C6C] mt-1.5">
+                Every literature annotation, citation entry, experiment trial, and statistical
+                summary stays linked inside one local workspace.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onEnterWorkspace('dashboard')}
+              className="text-xs font-medium text-[#5E4B8B] hover:underline whitespace-nowrap shrink-0 cursor-pointer self-start md:self-auto"
+            >
+              Launch Dashboard →
+            </button>
+          </div>
+
+          {/* Upper Asymmetric Bento Row (7 / 5 split) */}
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 bg-[#E6E1EE] gap-px border-b border-[#E6E1EE]">
+            <article className="lg:col-span-7 bg-white grid grid-cols-1 md:grid-cols-12 items-stretch">
+              <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                <div className="space-y-3">
+                  <div className="font-mono text-xs text-[#5E4B8B]">01.</div>
+                  <h3 className="font-editorial text-xl font-semibold text-[#2D2A32]">
+                    Literature Library &amp; Citation Management
+                  </h3>
+                  <p className="text-sm text-[#625C6C] leading-relaxed">
+                    Upload PDF manuscripts, group literature into collections, search metadata across
+                    large archives, and render formatted APA, MLA, Chicago, or IEEE bibliographies
+                    with BibTeX and RIS import/export.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#F2EEF7]">
+                  <button
+                    type="button"
+                    onClick={() => onEnterWorkspace('library')}
+                    className="text-xs font-medium text-[#5E4B8B] hover:underline whitespace-nowrap cursor-pointer"
+                  >
+                    Open Research Library →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onEnterWorkspace('references')}
+                    className="text-xs font-medium text-[#625C6C] hover:text-[#2D2A32] whitespace-nowrap cursor-pointer"
+                  >
+                    Reference Manager
+                  </button>
+                </div>
+              </div>
+
+              <div className="md:col-span-6 min-h-[240px] bg-[#F5F2FA] overflow-hidden border-t md:border-t-0 md:border-l border-[#E6E1EE]">
+                {!failedImages.literature ? (
+                  <img
+                    src={LITERATURE_IMAGE}
+                    alt="Annotated scientific monographs and archival folders on a limestone reading desk"
+                    referrerPolicy="no-referrer"
+                    onError={() => markFailed('literature')}
+                    className="w-full h-full object-cover block"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-[#5E4B8B]">
+                    <BookOpen className="w-8 h-8 mb-2" />
+                    <span className="text-xs font-medium">Literature &amp; Citations</span>
+                  </div>
+                )}
+              </div>
+            </article>
+
+            <article className="lg:col-span-5 bg-white flex flex-col justify-between">
+              <div className="h-56 bg-[#F5F2FA] overflow-hidden border-b border-[#E6E1EE]">
+                {!failedImages.lab ? (
+                  <img
+                    src={LAB_IMAGE}
+                    alt="Precision scientific glassware and optical laboratory instrument on a matte research bench"
+                    referrerPolicy="no-referrer"
+                    onError={() => markFailed('lab')}
+                    className="w-full h-full object-cover block"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-[#5E4B8B]">
+                    <FlaskConical className="w-8 h-8 mb-2" />
+                    <span className="text-xs font-medium">Laboratory &amp; Datasets</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between gap-5">
+                <div className="space-y-2.5">
+                  <div className="font-mono text-xs text-[#5E4B8B]">02.</div>
+                  <h3 className="font-editorial text-xl font-semibold text-[#2D2A32]">
+                    Experiments &amp; Descriptive Statistics
+                  </h3>
+                  <p className="text-sm text-[#625C6C] leading-relaxed">
+                    Document hypotheses, controlled variables, and trial logs alongside CSV and JSON
+                    datasets with instant mean, median, standard deviation, and distribution charts.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#F2EEF7]">
+                  <button
+                    type="button"
+                    onClick={() => onEnterWorkspace('experiments')}
+                    className="text-xs font-medium text-[#5E4B8B] hover:underline whitespace-nowrap cursor-pointer"
+                  >
+                    Open Experiments →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onEnterWorkspace('datasets')}
+                    className="text-xs font-medium text-[#625C6C] hover:text-[#2D2A32] whitespace-nowrap cursor-pointer"
+                  >
